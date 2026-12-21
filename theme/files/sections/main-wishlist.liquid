@@ -1,0 +1,180 @@
+{%- comment -%}
+  Wishlist page. Saved pieces live in the shopper's browser; theme.js fills the
+  grid with live prices and stock, flags price drops and sizes running out, and
+  every piece has a plus button for the size sheet.
+  When a wishlist app keeps the list (Theme settings > Wishlist), the page shows the app's own
+  blocks instead. App blocks can also sit below the theme's list.
+{%- endcomment -%}
+{%- if settings.wishlist_source == 'app' -%}
+  <div class="s-wish s-wish--app">
+    {%- assign head_title = 'wishlist.title' | t -%}
+    {% render 'page-head', title: head_title, back: routes.all_products_collection_url %}
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}{% render block %}
+        {%- when 'custom_liquid' -%}<div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endcase -%}
+    {%- else -%}
+      {%- if request.design_mode -%}<p class="s-wish__hint">{{ 'wishlist.app_hint' | t }}</p>{%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- else -%}
+{%- comment -%}
+  The wishlist in the cart's language, with more to it: each saved piece as a row (photo, name, price, colour, what changed,
+  its sizes to pick right there, add to cart, remove), tabs for what changed, a summary that adds up the edit with
+  "Add all to cart", and the cart's two-word suggestions (pieces to wear with what you saved, and what you viewed).
+  theme.js reads the saved list and prices; sundus.js draws the rows (window.SundusWishRender).
+{%- endcomment -%}
+{%- capture wl_labels -%}{"add":{{ 'products.product.add_to_cart' | t | json }},"added":{{ 'wishlist.added_short' | t | json }},"remove":{{ 'cart.general.remove' | t | json }},"choose":{{ 'wishlist.choose_size' | t | json }},"chooseAll":{{ 'wishlist.choose_sizes' | t | json }},"summary":{{ 'wishlist.summary' | t | json }},"wear":{{ 'wishlist.wear_with' | t | json }},"rec":{{ 'cart.general.recommended' | t | json }},"viewed":{{ 'cart.general.viewed' | t | json }},"recsLabel":{{ 'cart.general.recs_label' | t | json }},"soldOut":{{ 'products.product.sold_out' | t | json }}}{%- endcapture -%}
+<div class="s-wish s-wl" data-wishlist data-wl='{{ wl_labels | escape }}'>
+  <header class="s-wl__head">
+    <div class="s-wl__cap">
+      <a class="s-wl__icon" href="{{ routes.all_products_collection_url }}" aria-label="{{ 'general.back' | t }}">{% render 'icon', name: 'arrow-left', size: 18 %}</a>
+      <h1 class="s-wl__title">{{ 'wishlist.title' | t }} <small>{{ 'wishlist.items_label' | t }} <span data-wish-total>0</span></small></h1>
+      <button type="button" class="s-wl__icon s-wl__share" data-wish-share aria-label="{{ 'wishlist.share' | t }}">{% render 'icon', name: 'share', size: 18 %}</button>
+    </div>
+    <p class="s-wl__status">{%- if customer -%}{{ 'wishlist.synced' | t }}{%- else -%}{{ 'wishlist.device_note' | t | capitalize }}{%- endif -%}</p>
+    {%- if shop.customer_accounts_enabled and customer == nil -%}
+      <a class="s-wl__line s-wl__line--sync" href="{{ routes.storefront_login_url | default: routes.account_login_url }}" data-account-signin>{% render 'icon', name: 'account', size: 18 %}<span>{{ 'wishlist.sync' | t }}</span><em>{{ 'wishlist.sign_in' | t }}</em>{% render 'icon', name: 'chevron-right', size: 16 %}</a>
+    {%- endif -%}
+  </header>
+
+  <div class="s-wl__body">
+    <div class="s-wl__main">
+      <p class="s-wl__note" data-wl-note hidden></p>
+      <div class="s-wl__tabs" role="group" aria-label="{{ 'wishlist.filter' | t }}" data-wish-chips hidden>
+        <button type="button" class="s-wish__chip s-wl__tab" data-wish-filter="all" aria-pressed="true">{{ 'wishlist.all' | t }} <span data-wish-n="all">0</span></button>
+        <button type="button" class="s-wish__chip s-wl__tab" data-wish-filter="drops" aria-pressed="false">{{ 'wishlist.drops' | t }} <span data-wish-n="drops">0</span></button>
+        <button type="button" class="s-wish__chip s-wl__tab" data-wish-filter="gone" aria-pressed="false">{{ 'wishlist.gone' | t }} <span data-wish-n="gone">0</span></button>
+      </div>
+
+      <div class="s-wl__list" data-wish-list aria-live="polite"></div>
+
+      <div class="s-wl__empty" data-wish-empty hidden>
+        {% render 'icon', name: 'heart', size: 22, stroke: 1.3 %}
+        <h2>{{ 'wishlist.empty_title' | t }}</h2>
+        <p>{{ 'wishlist.empty_hint' | t }}</p>
+        <a class="s-wl__go" href="{{ routes.all_products_collection_url }}">{{ 'wishlist.shop_new' | t }}{% render 'icon', name: 'arrow-right', size: 16 %}</a>
+      </div>
+
+      <div class="s-wl__rows" data-wish-foot hidden>
+        <button type="button" class="s-wl__line" data-wish-share>{% render 'icon', name: 'share', size: 18 %}<span>{{ 'wishlist.share' | t }}</span>{% render 'icon', name: 'chevron-right', size: 16 %}</button>
+        <a class="s-wl__line" href="{{ routes.all_products_collection_url }}">{% render 'icon', name: 'cart', size: 18 %}<span>{{ 'wishlist.keep_browsing' | t }}</span>{% render 'icon', name: 'chevron-right', size: 16 %}</a>
+      </div>
+
+      <div class="s-wl__recs" data-wl-recs></div>
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}<div class="s-wish__app">{% render block %}</div>
+          {%- when 'custom_liquid' -%}<div class="s-wish__app" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <aside class="s-wl__sum" data-wl-sum hidden>
+      <div class="s-wl__sumrow"><span>{{ 'wishlist.pieces_label' | t }}</span><b data-wl-count>0</b></div>
+      <div class="s-wl__sumrow s-wl__sumrow--drop" data-wl-dropsrow hidden><span>{{ 'wishlist.drops' | t }}</span><b data-wl-save></b></div>
+      <div class="s-wl__sumrow s-wl__sumrow--total"><span>{{ 'wishlist.worth' | t }}</span><b data-wl-worth></b></div>
+      <button type="button" class="s-wl__addall" data-wl-addall>{% render 'icon', name: 'cart', size: 16 %}<span>{{ 'wishlist.add_all' | t }}</span></button>
+      <p class="s-wl__hint" data-wl-hint hidden>{{ 'wishlist.choose_sizes' | t }}</p>
+    </aside>
+  </div>
+
+  {%- comment -%}
+    Below the list, in the cart's parts: pieces to save as the cart's mini cards under two tabs, "why save" and the
+    categories as cart rows in white groups, the welcome code as an offer row, and the cart's three reassurances.
+  {%- endcomment -%}
+  {%- if section.settings.collection != blank or section.settings.collection_2 != blank -%}
+    <section class="s-wl__picks" data-wl-picks>
+      <div class="s-wl__ptabs" role="tablist" aria-label="{{ 'cart.general.recs_label' | t }}">
+        {%- if section.settings.collection != blank -%}<button type="button" role="tab" id="WlPick-1" aria-controls="WlPickPane-1" aria-selected="true" data-wl-ptab="1">{{ 'wishlist.loved' | t }}</button>{%- endif -%}
+        {%- if section.settings.collection_2 != blank -%}<button type="button" role="tab" id="WlPick-2" aria-controls="WlPickPane-2" aria-selected="{% if section.settings.collection == blank %}true{% else %}false{% endif %}"{% if section.settings.collection != blank %} tabindex="-1"{% endif %} data-wl-ptab="2">{{ 'wishlist.new' | t }}</button>{%- endif -%}
+      </div>
+      {%- for n in (1..2) -%}
+        {%- if n == 1 -%}{%- assign pc = section.settings.collection -%}{%- else -%}{%- assign pc = section.settings.collection_2 -%}{%- endif -%}
+        {%- if pc != blank -%}
+          <div class="s-crec__rail s-wl__minis" id="WlPickPane-{{ n }}" role="tabpanel" aria-labelledby="WlPick-{{ n }}" data-wl-ppane="{{ n }}"{% if n == 2 and section.settings.collection != blank %} hidden{% endif %}>
+            {%- for p in pc.products limit: 10 -%}
+              <div class="s-mini" data-handle="{{ p.handle }}" data-product-card>
+                <a class="s-mini__img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{%- if p.featured_media -%}{{ p.featured_media.preview_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</a>
+                <button type="button" class="s-mini__wish" data-wish-toggle="{{ p.handle }}" aria-pressed="false" aria-label="{{ 'wishlist.title' | t }}: {{ p.title | escape }}">{% render 'icon', name: 'heart', size: 16, stroke: 1.5 %}</button>
+                <a class="s-mini__txt" href="{{ p.url }}"><b>{{ p.title | escape }}</b><span>{{ p.price | money }}</span></a>
+                {%- if p.available -%}<button type="button" class="s-mini__add" data-quick-add="{{ p.handle }}" aria-label="+ {{ p.title | escape }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>{%- endif -%}
+              </div>
+            {%- endfor -%}
+            <a class="s-wl__more" href="{{ pc.url }}"><span>{{ 'general.view_all' | t }}</span>{% render 'icon', name: 'arrow-right', size: 16 %}</a>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </section>
+  {%- endif -%}
+
+  <div class="s-wl__groups">
+    <div class="s-wl__group s-wl__why">
+      <h2 class="s-wl__gh">{{ 'wishlist.why' | t }}</h2>
+      <ul class="s-wl__perks" role="list">
+        <li>{% render 'icon', name: 'tag', size: 18, stroke: 1.3 %}<span><b>{{ 'wishlist.perk_drop_t' | t }}</b>{{ 'wishlist.perk_drop' | t }}</span></li>
+        <li>{% render 'icon', name: 'clock', size: 18, stroke: 1.3 %}<span><b>{{ 'wishlist.perk_low_t' | t }}</b>{{ 'wishlist.perk_low' | t }}</span></li>
+        <li>{% render 'icon', name: 'share', size: 18, stroke: 1.3 %}<span><b>{{ 'wishlist.perk_share_t' | t }}</b>{{ 'wishlist.perk_share' | t }}</span></li>
+      </ul>
+    </div>
+
+    {%- if section.settings.menu != blank -%}
+      <div class="s-wl__group s-wl__cats">
+        <h2 class="s-wl__gh">{{ 'wishlist.start_rows' | t }}</h2>
+        {%- assign shown_cats = 0 -%}
+        {%- for link in section.settings.menu.links -%}
+          {%- if link.type == 'collection_link' and shown_cats < 5 -%}
+            {%- assign shown_cats = shown_cats | plus: 1 -%}
+            <a class="s-wl__cat" href="{{ link.url }}">
+              <span class="s-wl__cimg">{%- if link.object.featured_image -%}{{ link.object.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</span>
+              <span class="s-wl__ctxt"><b>{{ link.title | escape }}</b><small>{{ 'general.search.pieces' | t: count: link.object.products_count }}</small></span>
+              {% render 'icon', name: 'chevron-right', size: 16 %}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.offer_code != blank -%}
+      <div class="s-wl__group s-wl__offer">
+        <span class="s-wl__otxt">{% render 'icon', name: 'gift', size: 18, stroke: 1.3 %}<span><small>{{ section.settings.offer_kicker | escape }}</small><b>{{ section.settings.offer_big | escape }} {{ section.settings.offer_text | escape }}</b></span></span>
+        <button type="button" class="s-voucher__code s-wl__code" data-copy="{{ section.settings.offer_code | escape }}" data-copied-label="{{ 'products.facets.copied' | t }}">
+          <b>{{ section.settings.offer_code | escape }}</b><span data-copy-cta>{{ 'general.copy_code' | t }}</span>
+        </button>
+      </div>
+    {%- endif -%}
+
+    {%- if settings.cart_trust_1 != blank or settings.cart_trust_2 != blank or settings.cart_trust_3 != blank -%}
+      <div class="s-cart__trust s-wl__trust">
+        {%- if settings.cart_trust_1 != blank -%}<span>{% render 'icon', name: 'lock', size: 18 %}{{ settings.cart_trust_1 | escape }}</span>{%- endif -%}
+        {%- if settings.cart_trust_2 != blank -%}<span>{% render 'icon', name: 'return', size: 18 %}{{ settings.cart_trust_2 | escape }}</span>{%- endif -%}
+        {%- if settings.cart_trust_3 != blank -%}<span>{% render 'icon', name: 'truck', size: 18 %}{{ settings.cart_trust_3 | escape }}</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+
+{% schema %}
+{
+  "name": "t:sections.main_wishlist.name",
+  "class": "section-main-wishlist",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "You may also like", "label": "t:sections.all.heading" },
+    { "type": "collection", "id": "collection", "label": "t:sections.main_wishlist.settings.collection.label" },
+    { "type": "collection", "id": "collection_2", "label": "Second tab: collection", "info": "Shown as the New in tab beside the first collection." },
+    { "type": "link_list", "id": "menu", "label": "Categories to start with", "info": "The first four collections in this menu, with their photos." },
+    { "type": "header", "content": "Welcome offer" },
+    { "type": "text", "id": "offer_kicker", "label": "Small line", "default": "Welcome gift" },
+    { "type": "text", "id": "offer_big", "label": "Big text", "default": "−10%" },
+    { "type": "text", "id": "offer_text", "label": "Text", "default": "on your first order" },
+    { "type": "text", "id": "offer_code", "label": "Code", "default": "WELCOME10", "info": "Leave empty to hide the offer." }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "custom_liquid", "name": "t:sections.custom_liquid.name", "settings": [ { "type": "liquid", "id": "custom_liquid", "label": "t:sections.custom_liquid.settings.custom_liquid.label" } ] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,129 @@
+{%- comment -%}
+  Cinema banner: one wide photo across the page. The words sit either in a band under the photo, like the title card
+  under a film still (band), on the photo's empty side (over), or in a slim strip under it with only the title and
+  the button (strip), or on a dinner-menu card that overlaps the photo, with the courses as links (menu). Up to three
+  pieces worn in the photo can
+  be named with their prices. On phones the photo is cropped to a tall frame around the part chosen in the settings.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign sec_scheme = s.color_scheme.id | default: s.color_scheme | default: 'scheme-1'
+  assign link = s.link | default: routes.all_products_collection_url
+  assign worn = s.products
+  assign lean = false
+  if s.layout == 'strip'
+    assign lean = true
+  endif
+-%}
+<div class="s-wrap s-scheme color-{{ sec_scheme }}">
+  <section class="bn-cine bn-cine--{{ s.layout | default: 'band' }} bn-cine--{{ s.side | default: 'left' }} bn-tone--{{ s.tone | default: 'dark' }}" style="--fx: {{ s.focus_mobile | default: 50 }}%; --fy: {{ s.focus_y | default: 50 }}%; --h: {{ s.height_desktop | default: 86 }};">
+    <a class="bn-cine__media" href="{{ link }}" tabindex="-1" aria-hidden="true">
+      {%- if s.image != blank -%}
+        <picture>
+          {%- if s.image_mobile != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 600 }} 600w, {{ s.image_mobile | image_url: width: 900 }} 900w, {{ s.image_mobile | image_url: width: 1200 }} 1200w" sizes="100vw">
+          {%- endif -%}
+          {{ s.image | image_url: width: 2000 | image_tag: widths: '600, 900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', alt: '' }}
+        </picture>
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 's-fill' }}
+      {%- endif -%}
+    </a>
+    {%- if s.layout == 'menu' -%}
+    <div class="bn-cine__words">
+      <div class="bn-menu">
+        {%- if s.kicker != blank -%}<p class="bn-menu__kicker">{{ s.kicker | escape }}</p>{%- endif -%}
+        {%- if s.title != blank -%}<h2 class="bn-menu__title f-{{ s.title_font | default: 'serif' }}">{{ s.title | escape }}</h2>{%- endif -%}
+        {%- if section.blocks.size > 0 -%}
+          <span class="bn-menu__rule" aria-hidden="true"></span>
+          <ul class="bn-menu__courses" role="list">
+            {%- for block in section.blocks -%}
+              <li {{ block.shopify_attributes }}><a class="bn-menu__course" href="{{ block.settings.link | default: link }}">{{ block.settings.label | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.button != blank -%}<a class="bn-menu__go" href="{{ link }}">{{ s.button | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+    {%- else -%}
+    <div class="bn-cine__words">
+      <div class="bn-cine__copy">
+        {%- if s.kicker != blank and lean == false -%}<p class="bn-kicker">{{ s.kicker | escape }}</p>{%- endif -%}
+        {%- if s.title != blank -%}<h2 class="bn-cine__title f-{{ s.title_font | default: 'serif' }}">{{ s.title | escape }}</h2>{%- endif -%}
+        {%- if s.text != blank and lean == false -%}<p class="bn-cine__text">{{ s.text | escape }}</p>{%- endif -%}
+      </div>
+      <div class="bn-cine__act">
+        {%- if worn.size > 0 and lean == false -%}
+          <div class="bn-worn">
+            <p class="bn-worn__label">{{ 'sections.banner.worn_here' | t }}</p>
+            <ul class="bn-worn__list" role="list">
+              {%- for p in worn limit: 3 -%}
+                <li><a href="{{ p.url }}"><span>{{ p.title | escape }}</span><b>{{ p.price | money }}</b></a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if s.button != blank -%}<a class="bn-btn" href="{{ link }}">{{ s.button | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Cinema banner",
+  "tag": "section",
+  "class": "s-sec",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "A wide photo works best." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Photo on phones", "info": "Optional. Without it, phones show a tall crop of the photo above." },
+    { "type": "range", "id": "focus_mobile", "label": "Part of the photo shown on phones", "info": "0 is the left edge, 100 the right edge.", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+    { "type": "select", "id": "layout", "label": "Words", "default": "band", "options": [
+      { "value": "band", "label": "In a band under the photo" },
+      { "value": "over", "label": "On the photo" },
+      { "value": "strip", "label": "A slim strip: title and button only" },
+      { "value": "menu", "label": "A dinner-menu card over the photo" }
+    ] },
+    { "type": "select", "id": "side", "label": "Side for words on the photo", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "height_desktop", "label": "Height on computers", "info": "Share of the screen's height.", "min": 50, "max": 100, "step": 2, "unit": "%", "default": 86 },
+    { "type": "select", "id": "tone", "label": "Colour of the band", "info": "For words under the photo.", "default": "dark", "options": [
+      { "value": "dark", "label": "Black" },
+      { "value": "oxblood", "label": "Oxblood" },
+      { "value": "wine", "label": "Wine" },
+      { "value": "blush", "label": "Blush" },
+      { "value": "stone", "label": "Stone" },
+      { "value": "paper", "label": "Light" }
+    ] },
+    { "type": "header", "content": "Words" },
+    { "type": "text", "id": "kicker", "label": "Small line above the title" },
+    { "type": "text", "id": "title", "label": "Title", "default": "After dark" },
+    { "type": "select", "id": "title_font", "label": "Title style", "default": "serif", "options": [
+      { "value": "serif", "label": "Serif italic" },
+      { "value": "light", "label": "Clean (Jost light)" },
+      { "value": "italiana", "label": "Spaced capitals" }
+    ] },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button", "label": "Button", "default": "Shop now" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "product_list", "id": "products", "label": "Pieces worn in the photo", "limit": 3 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "course",
+      "name": "Course",
+      "settings": [
+        { "type": "paragraph", "content": "A line of the dinner-menu card (Words: dinner-menu card)." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Satin slips" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Cinema banner" }]
+}
+{% endschema %}

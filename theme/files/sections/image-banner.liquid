@@ -1,0 +1,576 @@
+{%- liquid
+  assign sec_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'scheme-1'
+  assign sec_ts = section.settings.heading_scale | default: 100 | divided_by: 100.0
+-%}
+<div class="s-wrap s-scheme color-{{ sec_scheme }}" data-hdr-under style="--pt: {{ section.settings.padding_top | default: 0 }}px; --pb: {{ section.settings.padding_bottom | default: 0 }}px; --ts: {{ sec_ts }};">
+{%- liquid
+  assign s = section.settings
+  assign is_first = false
+  if section.index == 1
+    assign is_first = true
+  endif
+  assign loading = 'lazy'
+  if section.index <= 2
+    assign loading = 'eager'
+  endif
+  assign has_link = false
+  if s.link != blank
+    assign has_link = true
+  endif
+  assign link_label = s.link_label
+  if link_label == blank
+    for block in section.blocks
+      if block.type == 'heading'
+        assign link_label = block.settings.heading
+      endif
+    endfor
+  endif
+-%}
+
+{%- liquid
+  assign is_shop = false
+  if s.layout == 'edit' or s.layout == 'frost'
+    assign is_shop = true
+  endif
+  assign picks = s.products
+  if picks.size == 0 and s.collection != blank
+    assign picks = s.collection.products
+  endif
+  assign all_label = ''
+  assign all_url = s.link | default: routes.all_products_collection_url
+  for block in section.blocks
+    if block.type == 'button' and block.settings.label != blank
+      assign all_label = block.settings.label
+      assign all_url = block.settings.link | default: all_url
+    endif
+  endfor
+-%}
+{%- if is_shop -%}
+  {%- comment -%}
+    Edit: the photo whole with the words on its quiet wall, the pieces on a shelf under it.
+    Frost: the photo whole; under it the same photo frosted, with the words and the pieces on it.
+  {%- endcomment -%}
+  <div class="bx bx--{{ s.layout }} bx--{{ s.position }}" style="--banner-text: {{ s.text_color }}; --banner-focus: {{ s.focal }}; --bx-h: {{ s.height_mobile }}px; --bx-hd: {{ s.height_desktop }}vh;">
+    <div class="bx__stage">
+      <a class="bx__photo" href="{{ all_url }}" tabindex="-1" aria-hidden="true">
+        {%- if s.image != blank -%}
+          <picture>
+            {%- if s.image_mobile != blank -%}<source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 750 }} 750w, {{ s.image_mobile | image_url: width: 1100 }} 1100w" sizes="100vw">{%- endif -%}
+            {{ s.image | image_url: width: 2400 | image_tag: widths: '500, 750, 1100, 1500, 1800, 2400', sizes: '100vw', loading: loading, alt: s.image.alt }}
+          </picture>
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder' }}
+        {%- endif -%}
+      </a>
+      {%- if s.layout == 'edit' -%}
+        <div class="bx__words">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'heading' -%}<h2 class="bx__title type-{{ block.settings.style }}" style="--size: {{ block.settings.size }}px;" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+              {%- when 'text' -%}<p class="bx__text" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="bx__shelf">
+      {%- if s.layout == 'frost' -%}
+        {%- if s.image != blank -%}<div class="bx__frost" aria-hidden="true"><img src="{{ s.image_mobile | default: s.image | image_url: width: 400 }}" alt="" loading="lazy" width="400" height="500"></div>{%- endif -%}
+        <div class="bx__words">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'heading' -%}<h2 class="bx__title type-{{ block.settings.style }}" style="--size: {{ block.settings.size }}px;" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+              {%- when 'text' -%}<p class="bx__text" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if picks.size > 0 -%}
+        <ul class="bx__rail" role="list">
+          {%- for p in picks limit: 8 -%}
+            <li class="bx__p">
+              <div class="bx__pic">
+                <a class="bx__img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if p.featured_media -%}{{ p.featured_media.preview_image | image_url: width: 500 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 200px, 40vw', widths: '250, 400, 500', alt: '' }}{%- endif -%}
+                </a>
+                {%- if p.available -%}<button type="button" class="bx__add" data-quick-add="{{ p.handle }}" aria-label="{{ 'products.product.quick_add' | t: title: p.title | escape }}">{% render 'icon', name: 'plus', size: 14 %}</button>{%- endif -%}
+              </div>
+              <a class="bx__txt" href="{{ p.url }}"><b>{{ p.title | escape }}</b><span>{{ p.price | money }}</span></a>
+            </li>
+          {%- endfor -%}
+          <li class="bx__all-cell">
+            {%- for block in section.blocks -%}{%- if block.type == 'button' -%}<span class="visually-hidden" {{ block.shopify_attributes }}></span>{%- endif -%}{%- endfor -%}
+            <a class="bx__all" href="{{ all_url }}"><span>{{ all_label | default: 'general.view_all' | t }}</span>{% render 'icon', name: 'arrow-right', size: 16 %}</a>
+          </li>
+        </ul>
+      {%- elsif all_label != blank -%}
+        <a class="bx__all bx__all--solo" href="{{ all_url }}"><span>{{ all_label }}</span>{% render 'icon', name: 'arrow-right', size: 16 %}</a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- else -%}
+<div
+  class="banner banner--{{ s.position }} banner--overlay-{{ s.overlay }}{% if s.box %} banner--box{% endif %}{% if s.layout == 'postcard' %} banner--postcard{% endif %}{% if s.layout == 'caption' %} banner--caption{% endif %}{% if s.layout == 'lean' %} banner--lean{% endif %}"
+  style="--banner-h: {{ s.height_mobile }}px; --banner-h-desktop: {{ s.height_desktop }}vh; --banner-text: {{ s.text_color }}; --banner-focus: {{ s.focal }}; --box-bg: {{ s.box_color }};"
+>
+  {%- if has_link -%}
+    <a href="{{ s.link }}" class="banner__link link-cover"><span class="visually-hidden">{{ link_label | default: shop.name | escape }}</span></a>
+  {%- endif -%}
+
+  {%- if s.layout == 'postcard' and s.image != blank -%}
+    {%- comment -%}Postcard: the photo set in a frame of its own colours, blurred, with the words under it.{%- endcomment -%}
+    <div class="banner__blur" aria-hidden="true"><img src="{{ s.image | image_url: width: 300 }}" alt="" loading="lazy" width="300" height="{{ 300 | divided_by: s.image.aspect_ratio | round }}"></div>
+  {%- endif -%}
+  <div class="banner__media">
+    {%- if s.image != blank -%}
+      {%- liquid
+        assign priority = 'auto'
+        if is_first
+          assign priority = 'high'
+        endif
+      -%}
+      <picture>
+        {%- if s.image_mobile != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 750 }} 750w, {{ s.image_mobile | image_url: width: 1100 }} 1100w" sizes="100vw">
+        {%- endif -%}
+        {{ s.image | image_url: width: 2400
+          | image_tag:
+            widths: '500, 750, 1100, 1500, 1800, 2400',
+            sizes: '100vw',
+            loading: loading,
+            fetchpriority: priority,
+            alt: s.image.alt }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder' }}
+    {%- endif -%}
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="banner__content">
+      <div class="banner__inner">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'heading' -%}
+              <h2 class="banner__heading type-{{ block.settings.style }}" style="--size: {{ block.settings.size }}px;" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+            {%- when 'text' -%}
+              <div class="banner__text type-{{ block.settings.style }}" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</div>
+            {%- when 'button' -%}
+              {%- if block.settings.label != blank -%}
+                {%- assign bn_url = block.settings.link | default: routes.all_products_collection_url -%}
+                <div class="banner__button" {{ block.shopify_attributes }}>{%- render 'btn', label: block.settings.label, url: bn_url, style: block.settings.style, size: block.settings.size -%}</div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.image_banner.name",
+  "class": "section-banner",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "overlay",
+      "options": [
+        { "value": "overlay", "label": "Words on the photo" },
+        { "value": "postcard", "label": "Postcard: framed photo, words under it" },
+        { "value": "caption", "label": "Caption: whole photo, words beside it on dark" },
+        { "value": "lean", "label": "Lean: light words in the photo's open sky" },
+        { "value": "edit", "label": "Edit: words on the photo, pieces under it" },
+        { "value": "frost", "label": "Frost: words and pieces on a frosted copy" }
+      ]
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Pieces",
+      "limit": 8,
+      "info": "Edit and Frost layouts. Shown on the shelf under the photo."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Or pieces from a collection",
+      "info": "Used when no pieces are chosen above."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.image_banner.settings.image.label"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "t:sections.image_banner.settings.image_mobile.label",
+      "info": "t:sections.image_banner.settings.image_mobile.info"
+    },
+    {
+      "type": "select",
+      "id": "focal",
+      "default": "center top",
+      "label": "t:sections.image_banner.settings.focal.label",
+      "options": [
+        {
+          "value": "center top",
+          "label": "t:sections.image_banner.settings.focal.options__1.label"
+        },
+        {
+          "value": "center center",
+          "label": "t:sections.image_banner.settings.focal.options__2.label"
+        },
+        {
+          "value": "center bottom",
+          "label": "t:sections.image_banner.settings.focal.options__3.label"
+        }
+      ]
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.image_banner.settings.link.label",
+      "info": "t:sections.image_banner.settings.link.info"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.image_banner.settings.link_label.label",
+      "info": "t:sections.image_banner.settings.link_label.info"
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 200,
+      "max": 760,
+      "step": 20,
+      "unit": "px",
+      "default": 460,
+      "label": "t:sections.image_banner.settings.height_mobile.label"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "default": 85,
+      "label": "t:sections.image_banner.settings.height_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "default": "bottom-left",
+      "label": "t:sections.image_banner.settings.position.label",
+      "options": [
+        {
+          "value": "top-center",
+          "label": "t:sections.image_banner.settings.position.options__1.label"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.image_banner.settings.position.options__2.label"
+        },
+        {
+          "value": "bottom-left",
+          "label": "t:sections.image_banner.settings.position.options__3.label"
+        },
+        {
+          "value": "bottom-center",
+          "label": "t:sections.image_banner.settings.position.options__4.label"
+        },
+        {
+          "value": "bottom-right",
+          "label": "t:sections.image_banner.settings.position.options__5.label"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "overlay",
+      "default": "both",
+      "label": "t:sections.image_banner.settings.overlay.label",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.image_banner.settings.overlay.options__1.label"
+        },
+        {
+          "value": "top",
+          "label": "t:sections.image_banner.settings.overlay.options__2.label"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.image_banner.settings.overlay.options__3.label"
+        },
+        {
+          "value": "both",
+          "label": "t:sections.image_banner.settings.overlay.options__4.label"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "default": "#FFFFFF",
+      "label": "t:sections.all.text_color"
+    },
+    {
+      "type": "checkbox",
+      "id": "box",
+      "default": false,
+      "label": "t:sections.image_banner.settings.box.label",
+      "info": "t:sections.image_banner.settings.box.info"
+    },
+    {
+      "type": "color",
+      "id": "box_color",
+      "default": "#F4EFE8",
+      "label": "t:sections.image_banner.settings.box_color.label"
+    },
+    {
+      "type": "header",
+      "content": "Colors and spacing"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "t:sections.all.heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "The evening edit",
+          "label": "t:sections.all.heading"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "default": "script",
+          "label": "t:sections.all.type_style",
+          "options": [
+            {
+              "value": "sans",
+              "label": "t:sections.all.type_options.sans"
+            },
+            {
+              "value": "script",
+              "label": "t:sections.all.type_options.script"
+            },
+            {
+              "value": "display",
+              "label": "t:sections.all.type_options.display"
+            },
+            {
+              "value": "serif",
+              "label": "t:sections.all.type_options.serif"
+            },
+            {
+              "value": "italiana",
+              "label": "t:sections.all.type_options.italiana"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "min": 16,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "default": 44,
+          "label": "t:sections.all.type_size"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.all.text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Shop dresses",
+          "label": "t:sections.all.text"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "default": "eyebrow",
+          "label": "t:sections.all.type_style",
+          "options": [
+            {
+              "value": "eyebrow",
+              "label": "t:sections.all.type_options.eyebrow"
+            },
+            {
+              "value": "body",
+              "label": "t:sections.all.type_options.body"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "t:sections.all.button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "default": "Shop now",
+          "label": "t:sections.all.button_label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.all.link"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Button style",
+          "default": "light",
+          "options": [
+            {
+              "value": "solid",
+              "label": "Solid, accent color"
+            },
+            {
+              "value": "dark",
+              "label": "Solid, text color"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "link",
+              "label": "Underlined link"
+            },
+            {
+              "value": "arrow",
+              "label": "Link with arrow"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Button size",
+          "default": "md",
+          "options": [
+            {
+              "value": "sm",
+              "label": "Small"
+            },
+            {
+              "value": "md",
+              "label": "Regular"
+            },
+            {
+              "value": "lg",
+              "label": "Large"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner, script heading",
+      "settings": {
+        "position": "top-center",
+        "overlay": "top",
+        "text_color": "#F1DFC0"
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "The evening edit",
+            "style": "script",
+            "size": 44
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "Shop dresses",
+            "style": "eyebrow"
+          }
+        }
+      ],
+      "category": "Banners"
+    },
+    {
+      "name": "Banner with card",
+      "settings": {
+        "position": "bottom-right",
+        "overlay": "none",
+        "box": true,
+        "text_color": "#2A211C"
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Matching sets",
+            "style": "display",
+            "size": 22
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "Shop co-ords",
+            "style": "eyebrow"
+          }
+        }
+      ],
+      "category": "Banners"
+    }
+  ]
+}
+{% endschema %}

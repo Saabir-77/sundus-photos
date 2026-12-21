@@ -1,0 +1,389 @@
+{%- liquid
+  assign sec_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'scheme-1'
+  assign sec_ts = section.settings.heading_scale | default: 100 | divided_by: 100.0
+  assign s = section.settings
+  assign sec_img = s.image | default: collections.all.products[6].featured_media.preview_image
+  assign split_url = s.link | default: routes.all_products_collection_url
+  assign split_ratio = s.ratio | default: '4 / 5'
+-%}
+<div class="s-wrap s-scheme color-{{ sec_scheme }}" style="--pt: {{ section.settings.padding_top | default: 0 }}px; --pb: {{ section.settings.padding_bottom | default: 0 }}px; --ts: {{ sec_ts }};">
+{%- if s.layout == 'split' -%}
+<div class="s-section--flush">
+  <div class="s-split{% if s.flip %} s-split--flip{% endif %}" style="{% if s.background != blank %}--split-bg: {{ s.background }};{% endif %}{% if s.text_color != blank %} --split-c: {{ s.text_color }};{% endif %} --split-ratio: {{ split_ratio }}; --split-focus: {{ s.focus | default: 50 }}%;">
+    <a class="s-split__img" href="{{ split_url }}" tabindex="-1" aria-hidden="true">
+      {%- if sec_img != blank -%}{{ sec_img | image_url: width: 1500 | image_tag: widths: '375, 550, 750, 1000, 1500, 2000', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'lazy', alt: '' }}{%- else -%}{{ 'lifestyle-1' | placeholder_svg_tag: 's-fill' }}{%- endif -%}
+    </a>
+    <div class="s-split__txt">
+      <div class="s-split__head">
+        {%- if s.kicker != blank -%}<span class="s-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+        <h2 class="s-split__title f-{{ s.title_font }}">{{ s.title | escape }}</h2>
+        {%- if s.text != blank -%}<p>{{ s.text | escape }}</p>{%- endif -%}
+      </div>
+      {%- if section.blocks.size > 0 -%}
+        <ul class="s-split__points s-split__points--{{ section.blocks.size }}" role="list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign b = block.settings
+              assign pt_url = b.link
+              if pt_url == blank
+                case b.icon
+                  when 'truck', 'box'
+                    assign pt_url = shop.shipping_policy.url
+                  when 'return'
+                    assign pt_url = shop.refund_policy.url
+                endcase
+              endif
+            -%}
+            <li {{ block.shopify_attributes }}>
+              {%- if pt_url != blank -%}<a class="s-split__point" href="{{ pt_url }}">{%- else -%}<span class="s-split__point">{%- endif -%}
+                <span class="s-split__ico">{% render 'icon', name: b.icon, size: 20, stroke: 1.1 %}</span>
+                <span class="s-split__lbl">{{ b.text | escape }}</span>
+              {%- if pt_url != blank -%}</a>{%- else -%}</span>{%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if s.cta != blank -%}{%- render 'btn', label: s.cta, url: split_url, style: s.button_style, size: s.button_size, class: 's-split__cta' -%}{%- endif -%}
+    </div>
+  </div>
+</div>
+{%- elsif s.layout == 'line' -%}
+{%- comment -%}
+  The promise, lean: a short wide photo with the title and a link on it, the points as one quiet line of words under it.
+{%- endcomment -%}
+<div class="s-pl" style="--split-focus: {{ s.focus | default: 50 }}%;">
+  <div class="s-pl__stage">
+    <a class="s-pl__photo" href="{{ split_url }}" tabindex="-1" aria-hidden="true">
+      {%- if sec_img != blank -%}{{ sec_img | image_url: width: 1800 | image_tag: widths: '375, 550, 750, 1000, 1500, 1800', sizes: '100vw', loading: 'lazy', alt: '' }}{%- else -%}{{ 'lifestyle-1' | placeholder_svg_tag: 's-fill' }}{%- endif -%}
+    </a>
+    <div class="s-pl__over">
+      <h2 class="s-pl__title">{{ s.title | escape }}</h2>
+      {%- if s.cta != blank -%}<a class="s-pl__go" href="{{ split_url }}">{{ s.cta | escape }}</a>{%- endif -%}
+    </div>
+  </div>
+  {%- if section.blocks.size > 0 -%}
+    <ul class="s-pl__points" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign pt_url = b.link
+          if pt_url == blank
+            case b.icon
+              when 'truck', 'box'
+                assign pt_url = shop.shipping_policy.url
+              when 'return'
+                assign pt_url = shop.refund_policy.url
+            endcase
+          endif
+        -%}
+        <li {{ block.shopify_attributes }}>{%- if pt_url != blank -%}<a href="{{ pt_url }}">{{ b.text | escape }}</a>{%- else -%}{{ b.text | escape }}{%- endif -%}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>
+{%- else -%}
+{%- comment -%}
+  The promise as a short note on a light glass panel over the photo: plain sans type, the points in one quiet row, a link instead of a button.
+{%- endcomment -%}
+<div class="s-pr" style="--split-focus: {{ s.focus | default: 50 }}%;">
+  <a class="s-pr__photo" href="{{ split_url }}" tabindex="-1" aria-hidden="true">
+    {%- if sec_img != blank -%}{{ sec_img | image_url: width: 1800 | image_tag: widths: '375, 550, 750, 1000, 1500, 1800', sizes: '100vw', loading: 'lazy', alt: '' }}{%- else -%}{{ 'lifestyle-1' | placeholder_svg_tag: 's-fill' }}{%- endif -%}
+  </a>
+  <div class="s-pr__panel">
+    {%- if s.kicker != blank -%}<span class="s-pr__kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+    <h2 class="s-pr__title">{{ s.title | escape }}</h2>
+    {%- if s.text != blank -%}<p class="s-pr__text">{{ s.text | escape }}</p>{%- endif -%}
+    {%- if section.blocks.size > 0 -%}
+      <ul class="s-pr__points" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign pt_url = b.link
+            if pt_url == blank
+              case b.icon
+                when 'truck', 'box'
+                  assign pt_url = shop.shipping_policy.url
+                when 'return'
+                  assign pt_url = shop.refund_policy.url
+              endcase
+            endif
+          -%}
+          <li {{ block.shopify_attributes }}>
+            {%- if pt_url != blank -%}<a href="{{ pt_url }}">{%- endif -%}
+            {% render 'icon', name: b.icon, size: 16, stroke: 1.2 %}<span>{{ b.text | escape }}</span>
+            {%- if pt_url != blank -%}</a>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if s.cta != blank -%}<a class="s-pr__go" href="{{ split_url }}">{{ s.cta | escape }}{% render 'icon', name: 'arrow-right', size: 16 %}</a>{%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Color panel and photo",
+  "tag": "section",
+  "class": "s-sec",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "photo",
+      "options": [
+        { "value": "photo", "label": "Note on the photo" },
+        { "value": "split", "label": "Photo beside a colour block" },
+        { "value": "line", "label": "Lean: short photo, points in one line" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Small line",
+      "default": "The gift card"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Let her choose"
+    },
+    {
+      "type": "select",
+      "id": "title_font",
+      "label": "Title style",
+      "default": "serif",
+      "options": [
+        {
+          "value": "light",
+          "label": "Clean (Jost light)"
+        },
+        {
+          "value": "serif",
+          "label": "Serif italic"
+        },
+        {
+          "value": "script",
+          "label": "Script"
+        },
+        {
+          "value": "italiana",
+          "label": "Spaced capitals"
+        },
+        {
+          "value": "display",
+          "label": "Display capitals"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "From €25, sent by email in minutes."
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Link text",
+      "default": "Send a gift card"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Photo shape on phones",
+      "default": "4 / 5",
+      "options": [
+        { "value": "4 / 5", "label": "Portrait" },
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 3", "label": "Landscape" },
+        { "value": "16 / 9", "label": "Wide" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "focus",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Photo focus, top to bottom",
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Panel color",
+      "info": "Empty uses the accent color."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "info": "Empty uses the cream background color."
+    },
+    {
+      "type": "checkbox",
+      "id": "flip",
+      "label": "Photo on the left",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "link",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid, accent color"
+        },
+        {
+          "value": "dark",
+          "label": "Solid, text color"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "link",
+          "label": "Underlined link"
+        },
+        {
+          "value": "arrow",
+          "label": "Link with arrow"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "label": "Button size",
+      "default": "md",
+      "options": [
+        {
+          "value": "sm",
+          "label": "Small"
+        },
+        {
+          "value": "md",
+          "label": "Regular"
+        },
+        {
+          "value": "lg",
+          "label": "Large"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colors and spacing"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "min": 60,
+      "max": 160,
+      "step": 10,
+      "unit": "%",
+      "label": "Heading size",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top spacing",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Point",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            { "value": "check", "label": "Check" },
+            { "value": "scissors", "label": "Scissors" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "card", "label": "Card" },
+            { "value": "mail", "label": "Mail" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "return", "label": "Returns" },
+            { "value": "ruler", "label": "Ruler" },
+            { "value": "award", "label": "Award" },
+            { "value": "sparkle", "label": "Sparkle" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Checked by hand before it ships"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Delivery and Returns icons link to your policies when this is empty."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Color panel and photo",
+      "category": "Banners",
+      "blocks": [
+        { "type": "point", "settings": { "icon": "card", "text": "Any amount from €25" } },
+        { "type": "point", "settings": { "icon": "mail", "text": "Sent by email in minutes" } },
+        { "type": "point", "settings": { "icon": "sparkle", "text": "Good for anything in the shop" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,463 @@
+{%- comment -%}
+  App-style header.
+  - Main bar: menu, search, wordmark, wishlist or account, cart. Logo in the center or on the left; its colors are
+    set per kind of page, and it can lie on top of the page's first banner (Theme settings, Header).
+  - On phones with the bottom bar, scrolling down swaps it for a slim search bar: the bottom bar
+    carries the navigation. Without a bottom bar (computers, bottom bar switched off) it stays as it is.
+  - On a product page on phones it steps aside for the product's own bar, and drops back in when the
+    add-to-cart bar takes the bottom bar's place.
+  - Search (icon or bar) opens results in place over the page: nothing navigates
+    until the shopper picks a piece, a category or "See all".
+  - Menu: a glass sheet over the page, in two columns. Left the categories, each with a small photo; right the chosen one's sub-categories as photo tiles.
+{%- endcomment -%}
+{%- liquid
+  assign menu = section.settings.menu
+  assign trend = section.settings.trending_collection
+  if trend == blank
+    assign trend = collections.all
+  endif
+
+  comment
+    Layout (Theme settings, Header): the logo in the center, with menu and search left of it and the bag right of it,
+    or the logo on the left.
+  endcomment
+  assign centered = true
+  if settings.header_layout == 'left'
+    assign centered = false
+  endif
+  assign has_wish = false
+-%}
+{%- if settings.wishlist_enable -%}{%- assign has_wish = true -%}{%- endif -%}
+{%- capture hdr_tone -%}{%- render 'header-tone' -%}{%- endcapture -%}
+{%- liquid
+  assign extra = settings.header_extra_icon | default: 'wishlist'
+  if extra == 'wishlist' and has_wish == false
+    assign extra = 'account'
+  endif
+
+  comment
+    Colors on this kind of page: a color scheme of its own, or none (the page colors, or on top of the first banner).
+    is-light: the scheme's words are light, so the logo for dark headers is the one to show.
+    is-over-light / is-over-dark: what the logo and icons look like while the header lies on a banner.
+  endcomment
+  assign hdr_tone = hdr_tone | strip
+  assign hdr_class = ''
+  if hdr_tone contains 'scheme-'
+    assign hdr_class = ' s-scheme color-' | append: hdr_tone
+    for scheme in settings.color_schemes
+      if scheme.id == hdr_tone
+        assign text_light = scheme.settings.text | color_brightness
+        if text_light > 140
+          assign hdr_class = hdr_class | append: ' is-light'
+        endif
+      endif
+    endfor
+  endif
+  if settings.header_logo_color == 'text'
+    assign hdr_class = hdr_class | append: ' logo-ink-text'
+  endif
+  if settings.header_over_text == 'dark'
+    assign hdr_class = hdr_class | append: ' is-over-dark'
+  else
+    assign hdr_class = hdr_class | append: ' is-over-light'
+  endif
+
+  comment
+    The classic icon set was drawn for 25px with a heavier line, and a wide, fine menu icon.
+  endcomment
+  assign ic = 24
+  assign ic_sw = 1.4
+  assign ic_menu = 24
+  assign ic_menu_sw = 1.4
+  if settings.icon_style == 'classic'
+    assign ic = 25
+    assign ic_sw = 1.6
+    assign ic_menu = 32
+    assign ic_menu_sw = 1
+  endif
+-%}
+{%- capture nav_html -%}
+  {%- if menu.links.size > 0 -%}
+    <nav class="s-header__nav" aria-label="{{ 'sections.header.main_nav' | t }}">
+      {%- for link in menu.links limit: 6 -%}
+        <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
+{%- endcapture -%}
+
+<div class="s-header-wrap{{ hdr_class }}" data-s-header>
+  <header class="s-header{% if centered %} s-header--center{% endif %}">
+    {%- if centered -%}<div class="s-header__start">{%- endif -%}
+    <button type="button" class="s-icon-btn s-header__menu" aria-label="{{ 'sections.header.menu' | t }}" aria-controls="MenuDrawer" aria-expanded="false" data-open-dialog="MenuDrawer">
+      {% render 'icon', name: 'menu', size: ic_menu, stroke: ic_menu_sw %}
+    </button>
+    {%- if centered -%}
+      <button type="button" class="s-icon-btn s-header__phone" aria-label="{{ 'general.search.search' | t }}" data-find-open>
+        {% render 'icon', name: 'search', size: ic, stroke: ic_sw %}
+      </button>
+      {{ nav_html }}
+      </div>
+    {%- endif -%}
+
+    <a href="{{ routes.root_url }}" class="s-header__logo">{% render 'logo', inverse: true %}</a>
+
+    {%- unless centered -%}{{ nav_html }}{%- endunless -%}
+
+    <div class="s-header__icons">
+      <button type="button" class="s-icon-btn{% if centered %} s-header__desk{% endif %}" aria-label="{{ 'general.search.search' | t }}" data-find-open>
+        {% render 'icon', name: 'search', size: ic, stroke: ic_sw %}
+      </button>
+      {%- if settings.wishlist_enable -%}
+        {%- liquid
+          assign wishlist_url = settings.wishlist_page.url | default: '/pages/wishlist'
+          if settings.wishlist_source == 'app' and settings.wishlist_app_url != blank
+            assign wishlist_url = settings.wishlist_app_url
+          endif
+        -%}
+        <a href="{{ wishlist_url }}" class="s-icon-btn s-wish-btn{% if centered and extra != 'wishlist' %} s-header__more{% endif %}"{% if request.path == wishlist_url %} aria-current="page"{% endif %}>
+          <span class="visually-hidden">{{ 'wishlist.title' | t }}</span>
+          {% render 'icon', name: 'heart', size: ic, stroke: ic_sw %}
+          <span class="s-count" data-wish-count hidden></span>
+        </a>
+      {%- endif -%}
+      <a href="{{ routes.account_url }}" class="s-icon-btn s-account{% if centered and extra != 'account' %} s-header__more{% endif %}" aria-controls="ProfileSheet" aria-expanded="false" data-open-dialog="ProfileSheet">
+        <span class="visually-hidden">{{ 'sections.footer.profile' | t }}</span>
+        {%- if customer -%}<span class="s-nav__me" aria-hidden="true">{{ customer.first_name | default: customer.name | default: customer.email | slice: 0 | upcase }}</span>{%- else -%}{% render 'icon', name: 'account', size: ic, stroke: ic_sw %}{%- endif -%}
+      </a>
+      <a
+        href="{{ routes.cart_url }}"
+        class="s-icon-btn"
+        {% if settings.cart_type == 'drawer' %}data-open-dialog="CartDrawer"{% endif %}
+      >
+        <span class="visually-hidden">{{ 'cart.general.title' | t }}</span>
+        {% render 'icon', name: 'cart', size: ic, stroke: ic_sw %}
+        <span class="s-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="s-hdr-bar">
+    <button type="button" class="s-hdr-bar__back" aria-label="{{ 'general.search.close' | t }}" data-find-close>{% render 'icon', name: 'arrow-left', size: 20 %}</button>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="s-field" data-find-form>
+      {% render 'icon', name: 'search', size: 18 %}
+      <input
+        type="search"
+        name="q"
+        autocomplete="off"
+        aria-label="{{ 'general.search.label' | t }}"
+        placeholder="{{ section.settings.placeholder | escape }}"
+        data-find-input
+        aria-controls="FindResults"
+      >
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="button" class="s-field__clear" aria-label="{{ 'general.search.clear' | t }}" data-find-clear hidden>{% render 'icon', name: 'close', size: 14 %}</button>
+    </form>
+    <button type="button" class="s-hdr-bar__x" aria-label="{{ 'general.search.close' | t }}" data-find-close>{% render 'icon', name: 'close', size: 20 %}</button>
+  </div>
+</div>
+
+<div class="s-find" data-find hidden>
+  <div class="s-find__panel" id="FindResults" role="region" aria-label="{{ 'general.search.results_label' | t }}">
+    <div data-find-idle>
+      {%- render 'search-idle', trend: trend -%}
+    </div>
+    <div data-find-results aria-live="polite"></div>
+  </div>
+  <button type="button" class="s-find__shade" aria-label="{{ 'general.search.close' | t }}" data-find-close></button>
+</div>
+
+{%- assign mx = section.settings.menu_layout | default: 'grid' -%}
+<dialog class="s-menu{% if mx == 'classic' %}{% case settings.menu_ground %}{% when 'page' %}{% when 'dark' %} s-menu--dark{% else %} s-menu--glass{% endcase %}{% else %} s-menu--mx{% endif %}" id="MenuDrawer" aria-label="{{ 'sections.header.menu' | t }}" data-s-menu{% if mx != 'classic' %} data-mx-layout="{{ mx }}"{% if section.settings.menu_compare %} data-mx-compare{% endif %}{% endif %}>
+  {%- comment -%}
+    The menu: search and close in one row; under it two columns. Left, every category with a small photo, and
+    the service links after them. Right, the chosen category: its name, view all, and its sub-categories as photo
+    tiles. One quiet row at the bottom for the club and the country.
+  {%- endcomment -%}
+  <div class="s-menu__top">
+    <form action="{{ routes.search_url }}" method="get" role="search" class="s-menu__search" data-menu-search>
+      <label class="s-field">
+        {% render 'icon', name: 'search', size: 18 %}
+        <input type="search" name="q" autocomplete="off" aria-label="{{ 'general.search.label' | t }}" placeholder="{{ section.settings.placeholder | escape }}" data-menu-search-input>
+        <input type="hidden" name="type" value="product">
+        <button type="button" class="s-field__clear" aria-label="{{ 'general.search.clear' | t }}" data-menu-search-clear hidden>{% render 'icon', name: 'close', size: 14 %}</button>
+      </label>
+    </form>
+    <button type="button" class="s-icon-btn s-menu__x" aria-label="{{ 'general.accessibility.close' | t }}" data-close-dialog>
+      {% render 'icon', name: 'close', size: 22 %}
+    </button>
+  </div>
+
+  <div class="s-menu__results" data-menu-results role="region" aria-label="{{ 'general.search.results_label' | t }}" hidden></div>
+
+  {%- liquid
+    assign coll_links = 0
+    assign other_links = 0
+    for link in menu.links
+      if link.type == 'collection_link' or link.type == 'catalog_link'
+        assign coll_links = coll_links | plus: 1
+      else
+        assign other_links = other_links | plus: 1
+      endif
+    endfor
+    assign menu_auto = false
+    if coll_links < 2
+      assign menu_auto = true
+    endif
+    assign all_title = 'sections.header.shop_all' | t
+  -%}
+  {%- liquid
+    comment
+      Which category shows when the menu opens: the one the shopper is in, or the first.
+    endcomment
+    assign menu_sel = 0
+    assign menu_first = 0
+    unless menu_auto
+      for link in menu.links
+        assign is_coll = false
+        if link.type == 'collection_link' or link.type == 'catalog_link'
+          assign is_coll = true
+        endif
+        if is_coll
+          if menu_first == 0
+            assign menu_first = forloop.index
+          endif
+          if menu_sel == 0
+            if link.active or link.child_active
+              assign menu_sel = forloop.index
+            endif
+          endif
+        endif
+      endfor
+      if menu_sel == 0
+        assign menu_sel = menu_first
+      endif
+    endunless
+  -%}
+  {%- if mx != 'classic' -%}
+  {%- comment -%}
+    The new menu, in one of three designs (Theme settings, Header, Menu design): a grid of photo tiles where a category
+    opens as its own page; an index of large names where a category opens a strip of photos under it; or wine night,
+    text tabs over rows with small square photos. The same list serves all three, so the switch (when shown) is instant.
+  {%- endcomment -%}
+  <div class="s-mx" data-menu-body data-mx>
+    <div class="s-mx__scroll" data-mx-scroll>
+      {%- if section.settings.menu_compare -%}
+        <div class="s-mx__switch" role="group" aria-label="{{ 'sections.header.menu_design' | t }}">
+          <span>{{ 'sections.header.menu_design' | t }}</span>
+          <button type="button" data-mx-set="grid" aria-pressed="{% if mx == 'grid' %}true{% else %}false{% endif %}">{{ 'sections.header.mx_grid' | t }}</button>
+          <button type="button" data-mx-set="index" aria-pressed="{% if mx == 'index' %}true{% else %}false{% endif %}">{{ 'sections.header.mx_index' | t }}</button>
+          <button type="button" data-mx-set="wine" aria-pressed="{% if mx == 'wine' %}true{% else %}false{% endif %}">{{ 'sections.header.mx_wine' | t }}</button>
+        </div>
+      {%- endif -%}
+      <div class="s-mx__tabs" role="tablist" aria-label="{{ 'sections.header.categories' | t }}">
+        {%- if menu_auto -%}
+          <button type="button" class="s-mx__tab" role="tab" data-mx-tab="1" aria-selected="false" aria-controls="MxSub-1">{{ all_title | escape }}</button>
+          {%- for c in collections limit: 8 -%}
+            <button type="button" class="s-mx__tab" role="tab" data-mx-tab="{{ forloop.index | plus: 1 }}" aria-selected="false" aria-controls="MxSub-{{ forloop.index | plus: 1 }}">{{ c.title | escape }}</button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for link in menu.links -%}
+            {%- if link.type == 'collection_link' or link.type == 'catalog_link' -%}
+              <button type="button" class="s-mx__tab" role="tab" data-mx-tab="{{ forloop.index | plus: 20 }}" aria-selected="false" aria-controls="MxSub-{{ forloop.index | plus: 20 }}">{{ link.title | escape }}</button>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      <ul class="s-mx__cats" role="list">
+        {%- if menu_auto -%}
+          {%- render 'menu-mx-cat', index: 1, title: all_title, url: routes.all_products_collection_url, coll: collections.all, children: nil -%}
+          {%- for c in collections limit: 8 -%}
+            {%- assign i = forloop.index | plus: 1 -%}
+            {%- render 'menu-mx-cat', index: i, title: c.title, url: c.url, coll: c, children: nil -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for link in menu.links -%}
+            {%- liquid
+              assign coll = nil
+              if link.type == 'collection_link'
+                assign coll = link.object
+              elsif link.type == 'catalog_link'
+                assign coll = collections.all
+              endif
+              assign i = forloop.index | plus: 20
+            -%}
+            {%- if coll -%}{%- render 'menu-mx-cat', index: i, title: link.title, url: link.url, coll: coll, children: link.links -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+      {%- if other_links > 0 -%}
+        <nav class="s-mx__links" aria-label="{{ 'sections.header.menu' | t }}">
+          {%- for link in menu.links -%}
+            {%- unless link.type == 'collection_link' or link.type == 'catalog_link' -%}
+              <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}{% render 'icon', name: 'arrow-right', size: 14 %}</a>
+            {%- endunless -%}
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+      {%- if section.settings.menu_feature_title != blank -%}
+        <a class="s-mx__feature" href="{{ section.settings.menu_feature_link | default: routes.collections_url }}">
+          <span class="s-mx__fpic">
+            {%- if section.settings.menu_feature_image != blank -%}{{ section.settings.menu_feature_image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 520px, 100vw', widths: '400, 600, 800, 1200', alt: '' }}{%- endif -%}
+          </span>
+          <span class="s-mx__ftxt">
+            {%- if section.settings.menu_feature_kicker != blank -%}<small>{{ section.settings.menu_feature_kicker | escape }}</small>{%- endif -%}
+            <b>{{ section.settings.menu_feature_title | escape }}</b>
+          </span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- else -%}
+  <div class="s-menu__body" data-menu-body>
+    <div class="s-menu__rail">
+      <div class="s-menu__tabs" role="tablist" aria-orientation="vertical" aria-label="{{ 'sections.header.categories' | t }}">
+        {%- if menu_auto -%}
+          {%- render 'menu-tab', title: all_title, img: collections.all.featured_image, index: 1, selected: true -%}
+          {%- for c in collections limit: 8 -%}
+            {%- assign i = forloop.index | plus: 1 -%}
+            {%- render 'menu-tab', title: c.title, img: c.featured_image, index: i, selected: false -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for link in menu.links -%}
+            {%- liquid
+              assign coll = nil
+              if link.type == 'collection_link'
+                assign coll = link.object
+              elsif link.type == 'catalog_link'
+                assign coll = collections.all
+              endif
+              assign is_sel = false
+              if forloop.index == menu_sel
+                assign is_sel = true
+              endif
+              assign i = forloop.index | plus: 20
+            -%}
+            {%- if coll -%}{%- render 'menu-tab', title: link.title, img: coll.featured_image, index: i, selected: is_sel -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      {%- for link in menu.links -%}
+        {%- unless link.type == 'collection_link' or link.type == 'catalog_link' -%}
+          <a class="s-menu__tab s-menu__tab--link" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}><span>{{ link.title | escape }}</span></a>
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+    <div class="s-menu__pane">
+      {%- if menu_auto -%}
+        {%- render 'menu-panel', coll: collections.all, title: all_title, url: routes.all_products_collection_url, index: 1, selected: true, children: nil -%}
+        {%- for c in collections limit: 8 -%}
+          {%- assign i = forloop.index | plus: 1 -%}
+          {%- render 'menu-panel', coll: c, title: c.title, url: c.url, index: i, selected: false, children: nil -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for link in menu.links -%}
+          {%- liquid
+            assign coll = nil
+            if link.type == 'collection_link'
+              assign coll = link.object
+            elsif link.type == 'catalog_link'
+              assign coll = collections.all
+            endif
+            assign is_sel = false
+            if forloop.index == menu_sel
+              assign is_sel = true
+            endif
+            assign i = forloop.index | plus: 20
+          -%}
+          {%- if coll -%}{%- render 'menu-panel', coll: coll, title: link.title, url: link.url, index: i, selected: is_sel, children: link.links -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} Help, delivery, returns: plain entries side by side above the bottom row. {%- endcomment -%}
+  {%- if section.blocks.size > 0 -%}
+    <div class="s-menu__service" style="--svc-n: {{ section.blocks.size }};">
+      {%- for block in section.blocks -%}
+        <a class="s-menu__svc" href="{{ block.settings.link | default: routes.root_url }}" {{ block.shopify_attributes }}>
+          {{- block.settings.title | escape -}}
+          {%- if block.settings.subtitle != blank -%}<small>{{ block.settings.subtitle | escape }}</small>{%- endif -%}
+        </a>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  {%- assign club_href = '' -%}
+  {%- assign club_href = section.settings.club_link | default: section.settings.club_page.url -%}
+  {%- if club_href != blank or section.settings.show_localization -%}
+    <div class="s-menu__foot">
+      
+      {%- if club_href != blank -%}
+        <a class="s-menu__club" href="{{ club_href }}">
+          {% render 'icon', name: 'sparkle', size: 14 %}
+          {%- if customer -%}{{ section.settings.club_member_label | escape }}{%- else -%}{{ section.settings.club_guest_label | escape }}{%- endif -%}
+        </a>
+      {%- endif -%}
+      
+      {%- if section.settings.show_localization -%}
+        {% render 'locale-picker', id: 'menu', variant: 'menu' %}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</dialog>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "link_list", "id": "menu", "default": "main-menu", "label": "t:sections.header.settings.menu.label", "info": "Top-level links become the left column of the menu. Link them to collections so the menu shows their photos and counts. Child links become the sub-category photos at the right, and the shortcuts on those collection pages." },
+    { "type": "text", "id": "placeholder", "default": "Search dresses, tops, knitwear…", "label": "Search placeholder" },
+    { "type": "collection", "id": "trending_collection", "label": "Trending in search", "info": "Shown under the search field before the shopper types." },
+    { "type": "header", "content": "Menu design" },
+    { "type": "select", "id": "menu_layout", "label": "Menu design", "default": "grid", "options": [
+      { "value": "grid", "label": "Grid: photo tiles, categories open as pages" },
+      { "value": "index", "label": "Index: large names, a strip of photos" },
+      { "value": "wine", "label": "Wine night: text tabs and rows with small photos" },
+      { "value": "classic", "label": "Two columns (the earlier menu)" }
+    ] },
+    { "type": "checkbox", "id": "menu_compare", "default": false, "label": "Show a switch between the three designs in the menu", "info": "For trying them out. Switch it off once you have chosen." },
+    { "type": "image_picker", "id": "menu_feature_image", "label": "Featured edit photo" },
+    { "type": "text", "id": "menu_feature_kicker", "default": "The edit", "label": "Featured edit small line" },
+    { "type": "text", "id": "menu_feature_title", "default": "Satin under fur", "label": "Featured edit title" },
+    { "type": "url", "id": "menu_feature_link", "label": "Featured edit link" },
+    { "type": "header", "content": "Club button" },
+    { "type": "page", "id": "club_page", "label": "Club page", "info": "Use a page with the template page.club." },
+    { "type": "url", "id": "club_link", "label": "Or your loyalty app's page", "info": "When a loyalty app runs the club on its own page, link it here. It takes the place of the club page above." },
+    { "type": "text", "id": "club_guest_label", "default": "Join", "label": "Label when signed out" },
+    { "type": "text", "id": "club_member_label", "default": "Club", "label": "Label when signed in" },
+    { "type": "header", "content": "Bottom of the menu" },
+    { "type": "checkbox", "id": "show_localization", "default": true, "label": "t:sections.header.settings.show_localization.label", "info": "t:sections.header.settings.show_localization.info" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "t:sections.header.blocks.tile.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "default": "question",
+          "label": "t:sections.header.blocks.tile.settings.icon.label",
+          "options": [
+            { "value": "question", "label": "Help" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "return", "label": "Returns" },
+            { "value": "mail", "label": "Mail" },
+            { "value": "ruler", "label": "Size" },
+            { "value": "chat", "label": "Chat" }
+          ]
+        },
+        { "type": "text", "id": "title", "default": "Help", "label": "t:sections.all.heading" },
+        { "type": "text", "id": "subtitle", "default": "Contact us", "label": "t:sections.all.text" },
+        { "type": "url", "id": "link", "label": "t:sections.all.link" }
+      ]
+    }
+  ],
+  "enabled_on": { "groups": ["header"] }
+}
+{% endschema %}
