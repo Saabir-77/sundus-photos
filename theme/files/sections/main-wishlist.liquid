@@ -91,7 +91,7 @@
         {%- if section.settings.collection_2 != blank -%}<button type="button" role="tab" id="WlPick-2" aria-controls="WlPickPane-2" aria-selected="{% if section.settings.collection == blank %}true{% else %}false{% endif %}"{% if section.settings.collection != blank %} tabindex="-1"{% endif %} data-wl-ptab="2">{{ 'wishlist.new' | t }}</button>{%- endif -%}
       </div>
       {%- for n in (1..2) -%}
-        {%- if n == 1 -%}{%- assign pc = section.settings.collection -%}{%- else -%}{%- assign pc = section.settings.collection_2 -%}{%- endif -%}
+        {%- if n == 1 -%}{%- assign pc = section.settings.collection -%}{%- else -%}{%- assign pc = section.settings.collection_2 | first -%}{%- endif -%}
         {%- if pc != blank -%}
           <div class="s-crec__rail s-wl__minis" id="WlPickPane-{{ n }}" role="tabpanel" aria-labelledby="WlPick-{{ n }}" data-wl-ppane="{{ n }}"{% if n == 2 and section.settings.collection != blank %} hidden{% endif %}>
             {%- for p in pc.products limit: 10 -%}
@@ -164,7 +164,7 @@
   "settings": [
     { "type": "text", "id": "heading", "default": "You may also like", "label": "t:sections.all.heading" },
     { "type": "collection", "id": "collection", "label": "t:sections.main_wishlist.settings.collection.label" },
-    { "type": "collection", "id": "collection_2", "label": "Second tab: collection", "info": "Shown as the New in tab beside the first collection." },
+    { "type": "collection_list", "id": "collection_2", "label": "Second tab: collection", "limit": 1, "info": "Shown as the New in tab beside the first collection." },
     { "type": "link_list", "id": "menu", "label": "Categories to start with", "info": "The first four collections in this menu, with their photos." },
     { "type": "header", "content": "Welcome offer" },
     { "type": "text", "id": "offer_kicker", "label": "Small line", "default": "Welcome gift" },

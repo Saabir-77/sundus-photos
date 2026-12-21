@@ -10,7 +10,9 @@
         "offer_big": "−10%",
         "offer_text": "on your first order",
         "offer_code": "WELCOME10",
-        "collection_2": "new-in"
+        "collection_2": [
+          "new-in"
+        ]
       }
     }
   },
