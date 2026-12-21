@@ -1,0 +1,116 @@
+{%- comment -%}
+  Search engines read these: who the shop is, its search box, and where a page sits in the shop (breadcrumbs).
+  Products and articles add their own data in their sections. Rendered once, in the page head.
+{%- endcomment -%}
+{%- liquid
+  assign home_url = request.origin | append: routes.root_url
+  assign home_url = home_url | split: '?' | first
+  assign socials = ''
+  assign social_keys = 'social_instagram,social_tiktok,social_pinterest,social_facebook,social_youtube' | split: ','
+  for key in social_keys
+    assign link = settings[key]
+    if link != blank
+      assign socials = socials | append: link | append: '|'
+    endif
+  endfor
+  assign socials = socials | split: '|'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    "url": {{ home_url | json }}
+    {%- if settings.logo != blank -%},
+    "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+    {%- endif -%}
+    {%- if socials.size > 0 -%},
+    "sameAs": {{ socials | json }}
+    {%- endif %}
+  }
+</script>
+{%- if request.page_type == 'index' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ home_url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }},
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}
+{%- liquid
+  assign crumb_mid_name = ''
+  assign crumb_mid_url = ''
+  assign crumb_name = ''
+  case request.page_type
+    when 'product'
+      assign crumb_name = product.title
+      if collection != blank
+        assign crumb_mid_name = collection.title
+        assign crumb_mid_url = collection.url
+      elsif product.collections.size > 0
+        for c in product.collections
+          if c.handle != 'frontpage' and c.handle != 'all'
+            assign crumb_mid_name = c.title
+            assign crumb_mid_url = c.url
+            break
+          endif
+        endfor
+      endif
+    when 'collection'
+      assign crumb_name = collection.title
+    when 'article'
+      assign crumb_mid_name = blog.title
+      assign crumb_mid_url = blog.url
+      assign crumb_name = article.title
+    when 'blog'
+      assign crumb_name = blog.title
+    when 'page'
+      assign crumb_name = page.title
+  endcase
+-%}
+{%- if crumb_name != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ shop.name | json }}, "item": {{ home_url | json }} },
+        {%- if crumb_mid_name != blank -%}
+        { "@type": "ListItem", "position": 2, "name": {{ crumb_mid_name | json }}, "item": {{ request.origin | append: crumb_mid_url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ crumb_name | json }}, "item": {{ canonical_url | json }} }
+        {%- else -%}
+        { "@type": "ListItem", "position": 2, "name": {{ crumb_name | json }}, "item": {{ canonical_url | json }} }
+        {%- endif %}
+      ]
+    }
+  </script>
+{%- endif -%}
+{%- if request.page_type == 'collection' and collection.products.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": {{ collection.title | json }},
+      "url": {{ canonical_url | json }},
+      {%- if collection.description != blank %}"description": {{ collection.description | strip_html | truncate: 300 | json }},{% endif %}
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {%- for p in collection.products limit: 24 -%}
+          { "@type": "ListItem", "position": {{ forloop.index }}, "url": {{ request.origin | append: p.url | json }}, "name": {{ p.title | json }} }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    }
+  </script>
+{%- endif -%}
+{%- if request.page_type == 'article' and article != blank -%}
+  <script type="application/ld+json">{{ article | structured_data }}</script>
+{%- endif -%}
