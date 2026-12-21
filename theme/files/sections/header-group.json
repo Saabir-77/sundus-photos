@@ -1,0 +1,90 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "tile-help": {
+          "type": "tile",
+          "settings": {
+            "icon": "question",
+            "title": "Help",
+            "subtitle": "Contact us"
+          }
+        },
+        "tile-shipping": {
+          "type": "tile",
+          "settings": {
+            "icon": "truck",
+            "title": "Shipping",
+            "subtitle": "Free over €75"
+          }
+        },
+        "tile-returns": {
+          "type": "tile",
+          "settings": {
+            "icon": "return",
+            "title": "Returns",
+            "subtitle": "30 days, free"
+          }
+        }
+      },
+      "block_order": [
+        "tile-help",
+        "tile-shipping",
+        "tile-returns"
+      ],
+      "settings": {
+        "menu": "sundus-main-menu",
+        "show_localization": true,
+        "placeholder": "Search dresses, tops, knitwear…",
+        "menu_layout": "grid",
+        "menu_feature_image": "shopify://shop_images/bv-bc24dbc0.jpg",
+        "menu_feature_link": "/collections/new-in",
+        "club_page": "club"
+      }
+    },
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "msg-1": {
+          "type": "message",
+          "settings": {
+            "text": "Free shipping on orders over €75",
+            "link": ""
+          }
+        },
+        "msg-2": {
+          "type": "message",
+          "settings": {
+            "text": "30-day free returns",
+            "link": ""
+          }
+        },
+        "msg-3": {
+          "type": "message",
+          "settings": {
+            "text": "Autumn / Winter 2026 is here",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "msg-1",
+        "msg-2",
+        "msg-3"
+      ],
+      "settings": {
+        "speed": 30,
+        "background": "#141414",
+        "text": "#FFFFFF",
+        "style": "marquee"
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

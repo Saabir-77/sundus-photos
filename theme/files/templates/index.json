@@ -1,0 +1,1012 @@
+{
+  "sections": {
+    "film": {
+      "type": "s-hero-film",
+      "settings": {
+        "kicker": "Autumn / Winter 2026",
+        "title": "The new collection",
+        "title_font": "serif",
+        "button": "Shop now",
+        "link": "shopify://collections/all",
+        "focus_mobile": 50,
+        "shade": 45,
+        "height_mobile": 100,
+        "height_desktop": 100,
+        "show_time": true,
+        "video_url": "https://cdn.shopify.com/s/files/1/1039/9920/9856/files/bv-film-aw26.mp4",
+        "image": "shopify://shop_images/bv-film-poster.jpg"
+      }
+    },
+    "lineup": {
+      "type": "s-runway",
+      "blocks": {
+        "look-1": {
+          "type": "look",
+          "settings": {
+            "product": "sculpted-bodycon-midi-dress",
+            "stage_name": "Clouds",
+            "pair_1": "gold-chain-croc-mini-bag",
+            "pair_1_x": 67,
+            "pair_1_y": 60,
+            "pair_2": "sculpted-collar-necklace",
+            "pair_2_x": 48,
+            "pair_2_y": 16,
+            "cutout": "shopify://shop_images/b2f0f46b.webp",
+            "stage": "shopify://shop_images/bv-7197fbde.jpg"
+          }
+        },
+        "look-2": {
+          "type": "look",
+          "settings": {
+            "product": "one-shoulder-ruched-cut-out-mini-dress",
+            "stage_name": "Disco",
+            "pair_1": "mirror-disco-mini-bag",
+            "pair_1_x": 20,
+            "pair_1_y": 63,
+            "pair_2": "crystal-platform-heels",
+            "pair_2_x": 70,
+            "pair_2_y": 90,
+            "cutout": "shopify://shop_images/2761b608.webp",
+            "stage": "shopify://shop_images/bv-312847b0.jpg"
+          }
+        },
+        "look-3": {
+          "type": "look",
+          "settings": {
+            "product": "cropped-tuxedo-blazer-and-wide-leg-trouser-suit",
+            "stage_name": "Blue marble",
+            "pair_1": "layered-chain-necklace-set",
+            "pair_1_x": 45,
+            "pair_1_y": 20,
+            "pair_2": "croc-embossed-baguette-bag",
+            "pair_2_x": 62,
+            "pair_2_y": 28,
+            "cutout": "shopify://shop_images/a1a58b9a.webp",
+            "stage": "shopify://shop_images/bv-6bb158b2.jpg"
+          }
+        },
+        "look-4": {
+          "type": "look",
+          "settings": {
+            "product": "corset-mermaid-maxi-gown",
+            "stage_name": "Gilded",
+            "pair_1": "pearl-box-clutch",
+            "pair_1_x": 40,
+            "pair_1_y": 44,
+            "pair_2": "crystal-cascade-statement-necklace",
+            "pair_2_x": 48,
+            "pair_2_y": 18,
+            "cutout": "shopify://shop_images/aa7a4476.webp",
+            "stage": "shopify://shop_images/bv-97ac8847.jpg"
+          }
+        },
+        "look-5": {
+          "type": "look",
+          "settings": {
+            "product": "faux-leather-halter-top-and-mini-skirt-set",
+            "stage_name": "Red chrome",
+            "pair_1": "buckle-saddle-mini-bag",
+            "pair_1_x": 36,
+            "pair_1_y": 44,
+            "pair_2": "chain-padlock-choker",
+            "pair_2_x": 47,
+            "pair_2_y": 14,
+            "cutout": "shopify://shop_images/8747f242.webp",
+            "stage": "shopify://shop_images/bv-d40a40c2.jpg"
+          }
+        },
+        "look-6": {
+          "type": "look",
+          "settings": {
+            "product": "denim-corset-and-slit-maxi-skirt-set",
+            "stage_name": "Rain",
+            "pair_1": "pointed-leather-knee-boots",
+            "pair_1_x": 45,
+            "pair_1_y": 80,
+            "pair_2": "metallic-crescent-shoulder-bag",
+            "pair_2_x": 57,
+            "pair_2_y": 30,
+            "cutout": "shopify://shop_images/2c41e3ed.webp",
+            "stage": "shopify://shop_images/bv-b49d94ca.jpg"
+          }
+        },
+        "look-7": {
+          "type": "look",
+          "settings": {
+            "product": "sequin-halter-backless-split-maxi-dress",
+            "stage_name": "Clouds",
+            "pair_1": "coiled-snake-arm-cuff",
+            "pair_1_x": 60,
+            "pair_1_y": 30,
+            "pair_2": "woven-metallic-leather-clutch",
+            "pair_2_x": 57,
+            "pair_2_y": 49,
+            "cutout": "shopify://shop_images/1a78b6ca.webp",
+            "stage": "shopify://shop_images/bv-7197fbde.jpg"
+          }
+        },
+        "look-8": {
+          "type": "look",
+          "settings": {
+            "product": "lace-trim-satin-slip-mini-dress",
+            "stage_name": "Disco",
+            "pair_1": "crystal-strap-stiletto-sandals",
+            "pair_1_x": 55,
+            "pair_1_y": 86,
+            "pair_2": "satin-bow-mini-bag",
+            "pair_2_x": 73,
+            "pair_2_y": 38,
+            "cutout": "shopify://shop_images/d5d8d8d8.webp",
+            "stage": "shopify://shop_images/bv-312847b0.jpg"
+          }
+        },
+        "look-9": {
+          "type": "look",
+          "settings": {
+            "product": "plunge-blazer-mini-dress",
+            "stage_name": "Blue marble",
+            "pair_1": "patent-knee-high-stiletto-boots",
+            "pair_1_x": 40,
+            "pair_1_y": 80,
+            "pair_2": "half-moon-leather-shoulder-bag",
+            "pair_2_x": 60,
+            "pair_2_y": 33,
+            "cutout": "shopify://shop_images/077ad0ce.webp",
+            "stage": "shopify://shop_images/bv-6bb158b2.jpg"
+          }
+        },
+        "look-10": {
+          "type": "look",
+          "settings": {
+            "product": "ribbed-knit-off-shoulder-top-and-maxi-skirt-set",
+            "stage_name": "Dunes",
+            "pair_1": "woven-leather-hobo-bag",
+            "pair_1_x": 30,
+            "pair_1_y": 38,
+            "pair_2": "layered-coin-necklace",
+            "pair_2_x": 50,
+            "pair_2_y": 17,
+            "cutout": "shopify://shop_images/e433e1c0.webp",
+            "stage": "shopify://shop_images/bv-6ead9e7c.jpg"
+          }
+        },
+        "look-11": {
+          "type": "look",
+          "settings": {
+            "product": "chainmail-halter-top-and-satin-wide-leg-trouser-set",
+            "stage_name": "Liquid silver",
+            "pair_1": "crystal-geometric-minaudiere-clutch",
+            "pair_1_x": 36,
+            "pair_1_y": 18,
+            "pair_2": "crystal-shoulder-duster-earrings",
+            "pair_2_x": 42,
+            "pair_2_y": 11,
+            "cutout": "shopify://shop_images/e276cbb2.webp",
+            "stage": "shopify://shop_images/bv-ccaab3b4.jpg"
+          }
+        },
+        "look-12": {
+          "type": "look",
+          "settings": {
+            "product": "oversized-blazer-and-micro-shorts-set",
+            "stage_name": "Graphite",
+            "pair_1": "patent-top-handle-bag",
+            "pair_1_x": 80,
+            "pair_1_y": 55,
+            "pair_2": "oversized-cat-eye-sunglasses",
+            "pair_2_x": 55,
+            "pair_2_y": 7,
+            "cutout": "shopify://shop_images/78be1153.webp",
+            "stage": "shopify://shop_images/bv-476c7b1b.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "look-1",
+        "look-2",
+        "look-3",
+        "look-4",
+        "look-5",
+        "look-6",
+        "look-7",
+        "look-8",
+        "look-9",
+        "look-10",
+        "look-11",
+        "look-12"
+      ],
+      "settings": {
+        "layout": "show",
+        "compare": true,
+        "stage_height": 70,
+        "stage_height_desktop": 80,
+        "heading": "The lineup",
+        "heading_font": "serif",
+        "link_label": "Shop all",
+        "link": "shopify://collections/the-lineup",
+        "show_others": "beside",
+        "show_shop_look": true
+      }
+    },
+    "evening": {
+      "type": "s-edit-rail",
+      "settings": {
+        "title": "The evening edit",
+        "title_font": "serif",
+        "subtitle": "Shop the edit",
+        "all_label": "Shop all",
+        "limit": 8,
+        "focus": 40,
+        "color_scheme": "scheme-3",
+        "image": "shopify://shop_images/sundus-ad78207d.jpg",
+        "collection": "evening-edit"
+      }
+    },
+    "trust": {
+      "type": "s-trust",
+      "settings": {
+        "color_scheme": "scheme-3"
+      },
+      "blocks": {
+        "trust-1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Free delivery",
+            "text": "On orders over €75"
+          }
+        },
+        "trust-2": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "title": "Free returns",
+            "text": "Within 30 days"
+          }
+        },
+        "trust-3": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Safe payment",
+            "text": "Card, PayPal, Klarna"
+          }
+        }
+      },
+      "block_order": [
+        "trust-1",
+        "trust-2",
+        "trust-3"
+      ]
+    },
+    "night": {
+      "type": "image-banner",
+      "blocks": {
+        "night-h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Velvet, satin, sequins",
+            "style": "serif",
+            "size": 48
+          }
+        },
+        "night-t": {
+          "type": "text",
+          "settings": {
+            "text": "Gowns and slip dresses for the late hours.",
+            "style": "body"
+          }
+        },
+        "night-b": {
+          "type": "button",
+          "settings": {
+            "label": "Shop evening",
+            "link": "shopify://collections/dresses",
+            "style": "light",
+            "size": "md"
+          }
+        }
+      },
+      "block_order": [
+        "night-h",
+        "night-t",
+        "night-b"
+      ],
+      "settings": {
+        "position": "bottom-left",
+        "overlay": "bottom",
+        "height_mobile": 600,
+        "height_desktop": 85,
+        "link": "shopify://collections/dresses",
+        "image": "shopify://shop_images/sundus-5ba88c24.jpg",
+        "image_mobile": "shopify://shop_images/sundus-d28ccf2e.jpg"
+      }
+    },
+    "tabs": {
+      "type": "s-product-tabs",
+      "settings": {
+        "limit": 4,
+        "color_scheme": "scheme-3"
+      },
+      "blocks": {
+        "tabs-1": {
+          "type": "tab",
+          "settings": {
+            "label": "Bestsellers",
+            "products": [
+              "satin-wrap-blouse",
+              "belted-trench-coat",
+              "velvet-corset-gown"
+            ],
+            "collection": "bestsellers"
+          }
+        },
+        "tabs-2": {
+          "type": "tab",
+          "settings": {
+            "label": "New in",
+            "collection": "new-in"
+          }
+        }
+      },
+      "block_order": [
+        "tabs-1",
+        "tabs-2"
+      ]
+    },
+    "silk": {
+      "type": "s-spotlight",
+      "settings": {
+        "product": "sequin-plunge-halter-maxi-dress",
+        "focus_mobile": 50,
+        "flip": false,
+        "tone": "dark",
+        "kicker": "New in",
+        "title": "Poured in silver",
+        "title_font": "serif",
+        "text": "A plunging halter gown in sequins that catch every light, cut long and split to the thigh.",
+        "image": "shopify://shop_images/bv-2794e32c.jpg"
+      }
+    },
+    "knit": {
+      "type": "s-frames",
+      "settings": {
+        "layout": "stagger",
+        "tone": "paper",
+        "title": "Suited, after hours",
+        "title_font": "serif",
+        "text": "Pinstripe, leopard and butter yellow. Tailoring that stays out late.",
+        "button": "Shop tailoring",
+        "link": "shopify://collections/outerwear"
+      },
+      "blocks": {
+        "frame-1": {
+          "type": "frame",
+          "settings": {
+            "focus": 62,
+            "caption": "The pinstripe corset dress",
+            "link": "shopify://collections/dresses",
+            "image": "shopify://shop_images/bv-3f06af52.jpg"
+          }
+        },
+        "frame-2": {
+          "type": "frame",
+          "settings": {
+            "focus": 33,
+            "caption": "The leopard suit",
+            "link": "shopify://collections/outerwear",
+            "image": "shopify://shop_images/bv-dd7cb520.jpg"
+          }
+        },
+        "frame-3": {
+          "type": "frame",
+          "settings": {
+            "focus": 58,
+            "caption": "The butter yellow suit",
+            "link": "shopify://collections/outerwear",
+            "image": "shopify://shop_images/bv-f5c713d5.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "frame-1",
+        "frame-2",
+        "frame-3"
+      ]
+    },
+    "coats": {
+      "type": "image-banner",
+      "blocks": {
+        "coats-h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Coats for the cold",
+            "style": "serif",
+            "size": 34
+          }
+        },
+        "coats-t": {
+          "type": "text",
+          "settings": {
+            "text": "Wool, camel and long belted shapes to wear over everything.",
+            "style": "body"
+          }
+        },
+        "coats-b": {
+          "type": "button",
+          "settings": {
+            "label": "Shop coats",
+            "link": "shopify://collections/outerwear",
+            "style": "light",
+            "size": "md"
+          }
+        }
+      },
+      "block_order": [
+        "coats-h",
+        "coats-t",
+        "coats-b"
+      ],
+      "settings": {
+        "position": "bottom-left",
+        "overlay": "bottom",
+        "height_mobile": 520,
+        "height_desktop": 85,
+        "link": "shopify://collections/outerwear",
+        "layout": "frost",
+        "products": [
+          "belted-long-wrap-coat",
+          "long-belted-wool-coat",
+          "double-breasted-wool-coat",
+          "belted-wrap-coat",
+          "short-belted-wool-coat",
+          "belted-trench-coat"
+        ],
+        "collection": "outerwear",
+        "image": "shopify://shop_images/sundus-4dc76b94.jpg",
+        "image_mobile": "shopify://shop_images/sundus-4dc76b94-m.jpg"
+      }
+    },
+    "afterdark": {
+      "type": "s-cinema",
+      "settings": {
+        "layout": "menu",
+        "side": "left",
+        "focus_mobile": 15,
+        "height_desktop": 86,
+        "kicker": "Dinner at eight",
+        "title": "After dark",
+        "title_font": "serif",
+        "text": "Slip dresses, sequins and a long table. Dressing for the evening that runs late.",
+        "button": "Shop evening",
+        "link": "shopify://collections/dresses",
+        "tone": "oxblood",
+        "image": "shopify://shop_images/bv-58e97856.jpg"
+      },
+      "blocks": {
+        "course-1": {
+          "type": "course",
+          "settings": {
+            "label": "Satin slips",
+            "link": "shopify://collections/satin-dresses"
+          }
+        },
+        "course-2": {
+          "type": "course",
+          "settings": {
+            "label": "Sequins and velvet",
+            "link": "shopify://collections/sequin-dresses"
+          }
+        },
+        "course-3": {
+          "type": "course",
+          "settings": {
+            "label": "Gowns",
+            "link": "shopify://collections/gowns"
+          }
+        }
+      },
+      "block_order": [
+        "course-1",
+        "course-2",
+        "course-3"
+      ]
+    },
+    "resort": {
+      "type": "s-frames",
+      "settings": {
+        "layout": "story",
+        "tone": "paper",
+        "title": "Sun, stone and silk",
+        "title_font": "serif",
+        "text": "Satin and crystal for long, warm evenings away.",
+        "button": "Shop the resort edit",
+        "link": "shopify://collections/dresses"
+      },
+      "blocks": {
+        "frame-1": {
+          "type": "frame",
+          "settings": {
+            "focus": 50,
+            "caption": "The ivory corset dress",
+            "link": "shopify://collections/dresses",
+            "image": "shopify://shop_images/bv-17199e04.jpg"
+          }
+        },
+        "frame-2": {
+          "type": "frame",
+          "settings": {
+            "focus": 55,
+            "caption": "Chocolate satin, tied at the neck",
+            "link": "shopify://collections/dresses",
+            "image": "shopify://shop_images/bv-267e1231.jpg"
+          }
+        },
+        "frame-3": {
+          "type": "frame",
+          "settings": {
+            "focus": 58,
+            "product": "crystal-bralette-and-fringe-maxi-skirt-set",
+            "image": "shopify://shop_images/bv-5d950e0b.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "frame-1",
+        "frame-2",
+        "frame-3"
+      ]
+    },
+    "mosaic": {
+      "type": "s-category-mosaic",
+      "settings": {
+        "heading": "Shop by category",
+        "all_label": "Shop all"
+      },
+      "blocks": {
+        "mosaic-1": {
+          "type": "tile",
+          "settings": {
+            "label_style": "serif",
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "mosaic-2": {
+          "type": "tile",
+          "settings": {
+            "label_style": "caps",
+            "label_color": "#F7D9D2",
+            "cols": 2,
+            "rows": 2
+          }
+        },
+        "mosaic-3": {
+          "type": "tile",
+          "settings": {
+            "label_style": "caps",
+            "cols": 2,
+            "rows": 2
+          }
+        },
+        "mosaic-4": {
+          "type": "tile",
+          "settings": {
+            "label_style": "caps",
+            "cols": 2,
+            "rows": 3
+          }
+        },
+        "mosaic-5": {
+          "type": "tile",
+          "settings": {
+            "label_style": "serif",
+            "label_color": "#F1DFC0",
+            "cols": 4,
+            "rows": 3
+          }
+        }
+      },
+      "block_order": [
+        "mosaic-1",
+        "mosaic-2",
+        "mosaic-3",
+        "mosaic-4",
+        "mosaic-5"
+      ]
+    },
+    "textures": {
+      "type": "s-texture",
+      "blocks": {
+        "satin": {
+          "type": "piece",
+          "settings": {
+            "product": "satin-corset-top",
+            "x": 24,
+            "y": 64,
+            "zoom": 200,
+            "image": "shopify://shop_images/bv-f766b677.jpg"
+          }
+        },
+        "fur": {
+          "type": "piece",
+          "settings": {
+            "product": "faux-fur-cropped-jacket",
+            "x": 37,
+            "y": 72,
+            "zoom": 200,
+            "image": "shopify://shop_images/bv-1c68a7da.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "satin",
+        "fur"
+      ],
+      "settings": {
+        "focus_mobile": 25,
+        "height_desktop": 80,
+        "tone": "champagne",
+        "title": "Satin under fur",
+        "title_font": "serif",
+        "focus_desktop": 4,
+        "image": "shopify://shop_images/bv-bc24dbc0.jpg"
+      }
+    },
+    "sets": {
+      "type": "s-frames",
+      "settings": {
+        "layout": "row",
+        "tone": "paper",
+        "title": "Just landed",
+        "title_font": "serif",
+        "kicker": "The corset, two ways",
+        "text": "Sequined or in denim, worn with the jeans you already own.",
+        "button": "Shop new in",
+        "link": "shopify://collections/all"
+      },
+      "blocks": {
+        "frame-1": {
+          "type": "frame",
+          "settings": {
+            "focus": 48,
+            "caption": "Red sequin corset with denim",
+            "link": "shopify://collections/tops",
+            "image": "shopify://shop_images/bv-185f258f.jpg"
+          }
+        },
+        "frame-2": {
+          "type": "frame",
+          "settings": {
+            "focus": 52,
+            "caption": "Denim corset, denim jeans",
+            "link": "shopify://collections/tops",
+            "image": "shopify://shop_images/bv-56c2bda0.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "frame-1",
+        "frame-2"
+      ]
+    },
+    "gift": {
+      "type": "s-statement",
+      "settings": {
+        "focus_mobile": 28,
+        "side": "right",
+        "ink": "dark",
+        "height_desktop": 76,
+        "kicker": "Our promise",
+        "title": "Made to be worn",
+        "title_font": "serif",
+        "text": "Fewer, better pieces, made with care from the first cut to the last stitch.",
+        "button": "Shop the collection",
+        "link": "shopify://collections/all",
+        "image": "shopify://shop_images/bv-b7262359.jpg"
+      },
+      "blocks": {
+        "point-1": {
+          "type": "point",
+          "settings": {
+            "text": "Cut in small runs"
+          }
+        },
+        "point-2": {
+          "type": "point",
+          "settings": {
+            "text": "Checked by hand"
+          }
+        },
+        "point-3": {
+          "type": "point",
+          "settings": {
+            "text": "Made to last"
+          }
+        }
+      },
+      "block_order": [
+        "point-1",
+        "point-2",
+        "point-3"
+      ]
+    },
+    "look": {
+      "type": "s-scene",
+      "settings": {
+        "focus_mobile": 30,
+        "tone": "blush",
+        "kicker": "Getting ready",
+        "title": "Shop the look",
+        "title_font": "serif",
+        "text": "Crystal mesh and feathers, five minutes before the night begins.",
+        "image": "shopify://shop_images/bv-f379a555.jpg"
+      },
+      "blocks": {
+        "spot-1": {
+          "type": "spot",
+          "settings": {
+            "product": "crystal-mesh-mini-dress",
+            "x": 28,
+            "y": 58,
+            "x_mobile": 26
+          }
+        },
+        "spot-2": {
+          "type": "spot",
+          "settings": {
+            "product": "feather-hem-strapless-mini-dress",
+            "x": 41,
+            "y": 80,
+            "x_mobile": 55
+          }
+        }
+      },
+      "block_order": [
+        "spot-1",
+        "spot-2"
+      ]
+    },
+    "campaign": {
+      "type": "s-looks",
+      "blocks": {
+        "camp-1": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/sundus-d181cf2a-c.jpg",
+            "product_1": "satin-halter-gown",
+            "product_2": "layered-coin-chain"
+          }
+        },
+        "camp-2": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/sundus-9b95e9a6-c.jpg",
+            "product_1": "one-shoulder-satin-midi-dress",
+            "product_2": "draped-one-shoulder-satin-gown"
+          }
+        },
+        "camp-3": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/sundus-5543e929-c.jpg",
+            "product_1": "velvet-off-shoulder-midi-dress",
+            "product_2": "pleated-lame-gown"
+          }
+        },
+        "camp-4": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/sundus-ee017585.jpg",
+            "product_1": "sequin-midi-slip-dress",
+            "product_2": "satin-opera-gloves"
+          }
+        }
+      },
+      "block_order": [
+        "camp-1",
+        "camp-2",
+        "camp-3",
+        "camp-4"
+      ],
+      "settings": {
+        "heading": "The campaign"
+      }
+    },
+    "words": {
+      "type": "s-marquee",
+      "settings": {
+        "text": "New season, Just landed",
+        "link": "shopify://collections/all"
+      }
+    },
+    "story": {
+      "type": "s-story",
+      "settings": {
+        "card_kicker": "Bellevienne Club",
+        "card_title": "Points on every order",
+        "card_perks": "Early access to new drops\nFree express delivery\nA birthday gift",
+        "card_cta": "Join free",
+        "card_member_cta": "Open your club",
+        "image": "shopify://shop_images/sundus-5d0c7a91.jpg",
+        "focus": 0
+      }
+    },
+    "ugc": {
+      "type": "s-ugc",
+      "settings": {
+        "heading": "Worn by you",
+        "handle": ""
+      },
+      "blocks": {
+        "ugc-1": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bv-hot-024.png",
+            "product": "crystal-bralette-and-fringe-maxi-skirt-set"
+          }
+        },
+        "ugc-2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bv-hot-002.png",
+            "product": "satin-lace-up-corset-mini-dress"
+          }
+        },
+        "ugc-3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bv-hot-034.png",
+            "product": "feather-hem-strapless-mini-dress"
+          }
+        },
+        "ugc-4": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bv-hot-043.png",
+            "product": "leopard-satin-bandeau-and-maxi-skirt-set"
+          }
+        },
+        "ugc-5": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bv-hot-031.png",
+            "product": "gold-button-blazer-mini-dress"
+          }
+        }
+      },
+      "block_order": [
+        "ugc-1",
+        "ugc-2",
+        "ugc-3",
+        "ugc-4",
+        "ugc-5"
+      ]
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently viewed",
+        "limit": 8
+      }
+    },
+    "news": {
+      "type": "s-newsletter",
+      "settings": {
+        "color_scheme": "scheme-3"
+      }
+    },
+    "colour": {
+      "type": "s-frames",
+      "settings": {
+        "layout": "swatch",
+        "tone": "dark",
+        "title": "One colour, all night",
+        "title_font": "serif",
+        "text": "Red, emerald, wine and cobalt, each one worn from head to toe."
+      },
+      "blocks": {
+        "frame-1": {
+          "type": "frame",
+          "settings": {
+            "focus": 64,
+            "product": "backless-plunge-halter-jumpsuit",
+            "colour": "#B3121B",
+            "image": "shopify://shop_images/bv-85d9b4ff.jpg"
+          }
+        },
+        "frame-2": {
+          "type": "frame",
+          "settings": {
+            "focus": 40,
+            "product": "velvet-bow-back-strapless-mini-dress",
+            "colour": "#0E4D3A",
+            "image": "shopify://shop_images/bv-c61f9c0f.jpg"
+          }
+        },
+        "frame-3": {
+          "type": "frame",
+          "settings": {
+            "focus": 50,
+            "product": "lace-up-corset-bodysuit-and-satin-trouser-set",
+            "colour": "#6B1328",
+            "image": "shopify://shop_images/bv-c6c08464.jpg"
+          }
+        },
+        "frame-4": {
+          "type": "frame",
+          "settings": {
+            "focus": 50,
+            "product": "one-shoulder-cut-out-split-maxi-dress",
+            "colour": "#1E3FAE",
+            "image": "shopify://shop_images/bv-2884fb6a.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "frame-1",
+        "frame-2",
+        "frame-3",
+        "frame-4"
+      ]
+    },
+    "party": {
+      "type": "s-cinema",
+      "settings": {
+        "layout": "over",
+        "side": "right",
+        "focus_mobile": 30,
+        "height_desktop": 88,
+        "kicker": "Sequins and feathers",
+        "title": "The party season",
+        "title_font": "serif",
+        "text": "Long sleeves, feather cuffs and gowns that pour to the floor.",
+        "button": "Shop party dresses",
+        "link": "shopify://collections/dresses",
+        "image": "shopify://shop_images/bv-5c4b3de2.jpg"
+      }
+    },
+    "ride": {
+      "type": "s-cinema",
+      "settings": {
+        "layout": "strip",
+        "side": "left",
+        "focus_mobile": 42,
+        "height_desktop": 80,
+        "title": "Ride at night",
+        "title_font": "serif",
+        "button": "Shop the set",
+        "link": "shopify://products/faux-leather-corset-and-micro-mini-set",
+        "tone": "stone",
+        "image": "shopify://shop_images/bv-36d2343b.jpg"
+      }
+    }
+  },
+  "order": [
+    "film",
+    "lineup",
+    "evening",
+    "trust",
+    "night",
+    "silk",
+    "knit",
+    "coats",
+    "afterdark",
+    "colour",
+    "resort",
+    "mosaic",
+    "textures",
+    "party",
+    "sets",
+    "gift",
+    "look",
+    "ride",
+    "tabs",
+    "campaign",
+    "words",
+    "story",
+    "ugc",
+    "recent",
+    "news"
+  ]
+}

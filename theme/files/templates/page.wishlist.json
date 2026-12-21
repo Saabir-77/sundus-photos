@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-wishlist",
+      "settings": {
+        "heading": "Most loved right now",
+        "collection": "bestsellers",
+        "menu": "categories",
+        "offer_kicker": "Welcome gift",
+        "offer_big": "−10%",
+        "offer_text": "on your first order",
+        "offer_code": "WELCOME10",
+        "collection_2": "new-in"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
