@@ -1,0 +1,133 @@
+{%- comment -%}
+  Fonts and design tokens. Fonts come from Shopify's font library through the
+  font pickers in Theme settings › Typography. Every value has a fallback, so
+  the theme still renders correctly if a setting is empty.
+{%- endcomment -%}
+{%- liquid
+  assign f_body = settings.type_body_font
+  assign f_body_light = f_body | font_modify: 'weight', '300'
+  assign f_body_medium = f_body | font_modify: 'weight', '500'
+  assign f_body_bold = f_body | font_modify: 'weight', 'bold'
+  assign f_body_italic = f_body | font_modify: 'style', 'italic'
+  assign f_body_bold_italic = f_body_bold | font_modify: 'style', 'italic'
+  assign f_serif = settings.type_serif_font
+  assign f_serif_italic = f_serif | font_modify: 'style', 'italic'
+  assign f_script = settings.type_script_font
+  assign f_caps = settings.type_caps_font
+  assign f_display = settings.type_display_font
+-%}
+<style>
+  {{ f_body | font_face: font_display: 'swap' }}
+  {{ f_body_light | font_face: font_display: 'swap' }}
+  {{ f_body_medium | font_face: font_display: 'swap' }}
+  {{ f_body_bold | font_face: font_display: 'swap' }}
+  {{ f_body_italic | font_face: font_display: 'swap' }}
+  {{ f_body_bold_italic | font_face: font_display: 'swap' }}
+  {{ f_serif | font_face: font_display: 'swap' }}
+  {%- if f_serif.style != 'italic' -%}{{ f_serif_italic | font_face: font_display: 'swap' }}{%- endif %}
+  {{ f_script | font_face: font_display: 'swap' }}
+  {{ f_caps | font_face: font_display: 'swap' }}
+  {%- comment -%} The display capitals face is only loaded while labels are in capitals; in sentence case those labels use the body face. {%- endcomment -%}
+  {%- if settings.ui_case != 'none' %}
+  {{ f_display | font_face: font_display: 'swap' }}
+  {%- endif %}
+
+  {%- capture scheme_css -%}
+    {%- for scheme in settings.color_schemes -%}
+      {%- assign sc = scheme.settings -%}
+      {% if forloop.first %}:root, {% endif %}.color-{{ scheme.id }} {
+        --color-bg: {{ sc.background }};
+        --color-panel: {{ sc.panel }};
+        --color-text: {{ sc.text }};
+        --color-muted: {{ sc.muted }};
+        --color-border: {{ sc.line }};
+        --color-primary: {{ sc.button }};
+        --color-primary-text: {{ sc.button_label }};
+        --color-accent: {{ sc.accent | default: sc.button }};
+        --color-bg-rgb: {{ sc.background | color_to_rgb | remove: 'rgb(' | remove: ')' }};
+        --color-text-rgb: {{ sc.text | color_to_rgb | remove: 'rgb(' | remove: ')' }};
+        {%- if forloop.first %}
+        --base-bg: {{ sc.background }};
+        --base-text: {{ sc.text }};
+        {%- endif %}
+      }
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if scheme_css == blank -%}
+    :root {
+      --color-bg: #FAF8F5; --color-panel: #F2EEE8; --color-text: #141414; --color-muted: #5E5E5E; --color-border: #E6E1DA;
+      --color-primary: #141414; --color-primary-text: #FAF8F5; --color-accent: #5C1422; --color-bg-rgb: 250, 248, 245; --color-text-rgb: 20, 20, 20; --base-bg: #FAF8F5; --base-text: #141414;
+    }
+  {%- else -%}
+    {{ scheme_css }}
+  {%- endif %}
+
+  {%- liquid
+    assign btn_h = 48
+    assign btn_px = 20
+    assign btn_fs = 14
+    case settings.button_size
+      when 'compact'
+        assign btn_h = 44
+        assign btn_px = 16
+        assign btn_fs = 12
+      when 'large'
+        assign btn_h = 56
+        assign btn_px = 28
+        assign btn_fs = 14
+    endcase
+  -%}
+  :root {
+    --color-image-bg: {{ settings.color_image_bg | default: '#EDE9E3' }};
+    --color-sale: {{ settings.color_sale | default: '#C62828' }};
+    --color-error: {{ settings.color_error | default: '#B71C1C' }};
+    --color-success: {{ settings.color_success | default: '#2E7D32' }};
+    --color-badge-new: {{ settings.color_badge_new | default: '#141414' }};
+    --color-badge-best: {{ settings.color_badge_best | default: '#5C1422' }};
+
+    --font-body: {% if f_body %}{{ f_body.family }}, {{ f_body.fallback_families }}{% else %}'Helvetica Neue', Arial, sans-serif{% endif %};
+    --font-serif: {% if f_serif %}{{ f_serif.family }}, {{ f_serif.fallback_families }}{% else %}Didot, Georgia, serif{% endif %};
+    --font-script: {% if f_script %}{{ f_script.family }}, {{ f_script.fallback_families }}{% else %}'Brush Script MT', cursive{% endif %};
+    --font-italiana: {% if f_caps %}{{ f_caps.family }}, {{ f_caps.fallback_families }}{% else %}Didot, Georgia, serif{% endif %};
+    {%- if settings.ui_case == 'none' %}
+    --font-display: var(--font-body);
+    --font-display-weight: 400;
+    {%- else %}
+    --font-display: {% if f_display %}{{ f_display.family }}, {{ f_display.fallback_families }}{% else %}'Arial Narrow', Arial, sans-serif{% endif %};
+    --font-display-weight: {{ f_display.weight | default: 500 }};
+    {%- endif %}
+    --font-scale: {{ settings.body_scale | default: 100 | divided_by: 100.0 }};
+    --heading-scale: {{ settings.heading_scale | default: 100 | divided_by: 100.0 }};
+    {%- assign ls = settings.type_tracking | default: 100 | divided_by: 100.0 -%}
+    {%- if settings.ui_case == 'none' -%}{%- assign ls = ls | times: 0.35 -%}{%- endif %}
+    --ls: {{ ls }};
+    --ui-case: {{ settings.ui_case | default: 'uppercase' }};
+
+    --btn-h: {{ btn_h }}px;
+    --btn-px: {{ btn_px }}px;
+    --btn-fs: {{ btn_fs }}px;
+    --btn-bw: {{ settings.button_border | default: 1 }}px;
+    --btn-case: {{ settings.button_case | default: 'uppercase' }};
+    --btn-tracking: {{ settings.button_tracking | default: 14 | divided_by: 100.0 }}em;
+    --btn-weight: {{ settings.button_weight | default: 400 }};
+    --radius-button: {{ settings.button_radius | default: 0 }}px;
+    --radius-media: {{ settings.media_radius | default: 0 }}px;
+    --radius-input: {{ settings.input_radius | default: 0 }}px;
+
+    --page-width: {{ settings.page_width | default: 1440 }}px;
+    --gutter-m: {{ settings.gutter | default: 16 }}px;
+    --space-scale: {{ settings.section_spacing | default: 100 | divided_by: 100.0 }};
+    --grid-gap: {{ settings.grid_gap | default: 2 }}px;
+    --logo-width: {{ settings.logo_width | default: 140 }}px;
+    {%- case settings.card_image_ratio -%}
+      {%- when 'tall' -%}--card-ratio: 9 / 16;
+      {%- when 'square' -%}--card-ratio: 1 / 1;
+      {%- else -%}--card-ratio: 2 / 3;
+    {%- endcase %}
+  }
+  {%- assign gutter_d = settings.gutter_desktop | default: 16 -%}
+  {%- assign gutter_p = settings.gutter | default: 16 -%}
+  {%- if gutter_d != gutter_p %}
+  @media (min-width: 990px) { :root { --gutter-m: {{ gutter_d }}px; } }
+  {%- endif %}
+</style>
