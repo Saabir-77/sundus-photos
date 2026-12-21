@@ -27,10 +27,7 @@
   {%- if f_serif.style != 'italic' -%}{{ f_serif_italic | font_face: font_display: 'swap' }}{%- endif %}
   {{ f_script | font_face: font_display: 'swap' }}
   {{ f_caps | font_face: font_display: 'swap' }}
-  {%- comment -%} The display capitals face is only loaded while labels are in capitals; in sentence case those labels use the body face. {%- endcomment -%}
-  {%- if settings.ui_case != 'none' %}
   {{ f_display | font_face: font_display: 'swap' }}
-  {%- endif %}
 
   {%- capture scheme_css -%}
     {%- for scheme in settings.color_schemes -%}
@@ -89,13 +86,8 @@
     --font-serif: {% if f_serif %}{{ f_serif.family }}, {{ f_serif.fallback_families }}{% else %}Didot, Georgia, serif{% endif %};
     --font-script: {% if f_script %}{{ f_script.family }}, {{ f_script.fallback_families }}{% else %}'Brush Script MT', cursive{% endif %};
     --font-italiana: {% if f_caps %}{{ f_caps.family }}, {{ f_caps.fallback_families }}{% else %}Didot, Georgia, serif{% endif %};
-    {%- if settings.ui_case == 'none' %}
-    --font-display: var(--font-body);
-    --font-display-weight: 400;
-    {%- else %}
     --font-display: {% if f_display %}{{ f_display.family }}, {{ f_display.fallback_families }}{% else %}'Arial Narrow', Arial, sans-serif{% endif %};
     --font-display-weight: {{ f_display.weight | default: 500 }};
-    {%- endif %}
     --font-scale: {{ settings.body_scale | default: 100 | divided_by: 100.0 }};
     --heading-scale: {{ settings.heading_scale | default: 100 | divided_by: 100.0 }};
     {%- assign ls = settings.type_tracking | default: 100 | divided_by: 100.0 -%}

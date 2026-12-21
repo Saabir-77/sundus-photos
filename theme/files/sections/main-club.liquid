@@ -1,0 +1,371 @@
+{%- liquid
+  assign s = section.settings
+  assign pts = nil
+  if customer and settings.points_metafield != blank
+    assign pm = settings.points_metafield | split: '.'
+    if pm.size == 2
+      assign pm_ns = pm[0]
+      assign pm_key = pm[1]
+      assign pts = customer.metafields[pm_ns][pm_key].value
+    endif
+  endif
+-%}
+<div class="s-club">
+  {%- assign head_title = s.club_name | default: page.title | escape -%}
+  {% render 'page-head', title: head_title %}
+  <div class="s-club__hello">
+    {%- if customer -%}<p class="s-club__hi f-light">{{ 'club.hello' | t: name: customer.first_name | default: customer.name }}</p>{%- endif -%}
+    {%- if customer -%}
+      <nav class="s-club__tabs" aria-label="{{ 'club.account_nav' | t }}">
+        <a href="{{ request.path }}" aria-current="page">{{ 'club.tab_club' | t }}</a>
+        <a href="{{ settings.orders_page.url | default: routes.account_url }}">{{ 'club.tab_orders' | t }}</a>
+        <a href="{{ routes.account_url }}">{{ 'club.tab_profile' | t }}</a>
+      </nav>
+    {%- else -%}
+      <p>{{ s.guest_text | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="s-club__card">
+    <div class="s-club__card-top">
+      <span class="s-club__name">{{ s.club_name | escape }}</span>
+      {%- if customer -%}<small>{{ 'club.member' | t }}</small>{%- endif -%}
+    </div>
+    {%- if customer -%}
+      {%- if pts != nil -%}
+        {%- liquid
+          assign per = s.points_per_reward | default: 1000
+          assign into = pts | modulo: per
+          assign left = per | minus: into
+          assign pct = into | times: 100 | divided_by: per
+          assign rewards = pts | divided_by: per
+        -%}
+        <div class="s-club__pts"><b class="f-light">{{ pts }}</b><span>{{ 'club.points' | t }}</span>
+          {%- if rewards > 0 and s.reward_code != blank -%}<button type="button" class="s-btn s-btn--light s-btn--sm" data-copy="{{ s.reward_code | escape }}">{{ 'club.use_reward' | t: value: s.reward_value }}</button>{%- endif -%}
+        </div>
+        <span class="s-club__bar"><i style="width: {{ pct }}%"></i></span>
+        <small>{{ 'club.to_next' | t: points: left, value: s.reward_value }}</small>
+      {%- else -%}
+        <p class="s-club__line">{{ s.member_line | escape }}</p>
+      {%- endif -%}
+    {%- else -%}
+      <p class="s-club__line">{{ s.guest_card_line | escape }}</p>
+      <div class="s-club__join">
+        <a class="s-btn s-btn--light" href="{{ routes.account_register_url }}">{{ 'club.join' | t }}</a>
+        <a class="s-link" style="color:inherit" href="{{ routes.storefront_login_url }}">{{ 'club.sign_in' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <ol class="s-club__steps" role="list">
+    <li><b class="f-serif">1 {{ s.step1 | escape }}</b><small>{{ s.step1_text | escape }}</small></li>
+    <li><b class="f-serif">2 {{ s.step2 | escape }}</b><small>{{ s.step2_text | escape }}</small></li>
+    <li><b class="f-serif">3 {{ s.step3 | escape }}</b><small>{{ s.step3_text | escape }}</small></li>
+  </ol>
+
+  {%- comment -%} A loyalty app's own blocks (points, rewards, referrals) sit here, in the page's flow. {%- endcomment -%}
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when '@app' -%}<div class="s-club__app">{% render block %}</div>
+      {%- when 'custom_liquid' -%}<div class="s-club__app" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endcase -%}
+  {%- endfor -%}
+
+  {%- assign offers = section.blocks | where: 'type', 'offer' -%}
+  {%- if offers.size > 0 -%}
+    <div class="s-section">
+      <div class="s-head"><h2 class="s-h2">{{ s.offers_heading | escape }}</h2></div>
+      <div class="s-rail s-club__offers">
+        {%- for block in offers -%}
+          {%- assign b = block.settings -%}
+          <div class="s-club__offer" {{ block.shopify_attributes }}>
+            <div class="s-club__offer-txt">
+              <span class="s-kicker" style="font-size:10px">{{ b.kicker | escape }}</span>
+              <b class="f-light">{{ b.title | escape }}</b>
+              <small>{{ b.text | escape }}{% if b.code != blank %} · {{ 'club.code' | t }} {{ b.code | escape }}{% endif %}</small>
+              {%- if b.code != blank and customer -%}
+                <button type="button" class="s-btn s-btn--line s-btn--sm" style="color:inherit;border-color:currentColor;align-self:flex-start" data-copy="{{ b.code | escape }}">{{ 'general.copy_code' | t }}</button>
+              {%- elsif customer == nil -%}
+                <a class="s-btn s-btn--line s-btn--sm" style="color:inherit;border-color:currentColor;align-self:flex-start" href="{{ routes.account_register_url }}">{{ 'club.join' | t }}</a>
+              {%- elsif b.link != blank -%}
+                <a class="s-btn s-btn--line s-btn--sm" style="color:inherit;border-color:currentColor;align-self:flex-start" href="{{ b.link }}">{{ 'club.shop' | t }}</a>
+              {%- endif -%}
+            </div>
+            <div class="s-club__offer-img">{%- if b.image != blank -%}{{ b.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- assign perks = section.blocks | where: 'type', 'perk' -%}
+  {%- if perks.size > 0 -%}
+    <div class="s-section">
+      <div class="s-head"><h2 class="s-h2">{{ s.perks_heading | escape }}</h2></div>
+      <div class="s-club__perks">
+        {%- for block in perks -%}
+          <button type="button" class="s-club__perk" data-sheet-open="Perk-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% render 'icon', name: block.settings.icon, size: 18 %}
+            <b>{{ block.settings.title | escape }}</b>
+            <small>{{ block.settings.subtitle | escape }}</small>
+            <span class="s-club__perk-go" aria-hidden="true">{% render 'icon', name: 'chevron-right', size: 14 %}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- for block in perks -%}
+      <div class="s-sheet" id="Perk-{{ block.id }}" data-sheet hidden>
+        <button type="button" class="s-sheet__shade" aria-label="{{ 'general.accessibility.close' | t }}" data-sheet-close tabindex="-1"></button>
+        <div class="s-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="PerkTitle-{{ block.id }}">
+          <div class="s-sheet__grab" aria-hidden="true"></div>
+          <div class="s-club__perkhead">
+            <span class="s-club__name">{{ s.club_name | escape }}</span>
+            <button type="button" class="s-icon-btn" aria-label="{{ 'general.accessibility.close' | t }}" data-sheet-close>{% render 'icon', name: 'close', size: 20 %}</button>
+          </div>
+          <h2 id="PerkTitle-{{ block.id }}" class="f-serif s-club__perktitle">{{ block.settings.title | escape }}</h2>
+          {%- if block.settings.countdown != blank -%}
+            <div class="s-sale__cells s-club__cd" role="timer" data-countdown="{{ block.settings.countdown }}" aria-label="{{ block.settings.title | escape }}">
+              <span><b data-cd-d>00</b><i>{{ 'general.time.days' | t }}</i></span><span><b data-cd-h>00</b><i>{{ 'general.time.hours' | t }}</i></span><span><b data-cd-m>00</b><i>{{ 'general.time.minutes' | t }}</i></span>
+            </div>
+          {%- endif -%}
+          <div class="rte s-club__perkbody">{{ block.settings.content }}</div>
+          {%- if block.settings.button != blank -%}
+            <a class="s-btn s-btn--solid s-btn--block" href="{% if block.settings.link != blank %}{{ block.settings.link }}{% elsif customer %}{{ routes.account_url }}{% else %}{{ routes.account_register_url }}{% endif %}">{{ block.settings.button | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Club page",
+  "class": "s-sec",
+  "settings": [
+    {
+      "type": "text",
+      "id": "club_name",
+      "label": "Club name",
+      "default": "Bellevienne Club"
+    },
+    {
+      "type": "text",
+      "id": "guest_text",
+      "label": "Text when signed out",
+      "default": "Free to join. Points on every order, early access and a birthday gift."
+    },
+    {
+      "type": "text",
+      "id": "guest_card_line",
+      "label": "Card line when signed out",
+      "default": "1 point for every €1. Every 1,000 points is €10 off."
+    },
+    {
+      "type": "text",
+      "id": "member_line",
+      "label": "Card line for members (when no points metafield is set)",
+      "default": "Your perks are ready. Offers below are yours."
+    },
+    {
+      "type": "header",
+      "content": "Points",
+      "info": "Points show when Settings → Cart offers → Points metafield is set (from your loyalty app)."
+    },
+    {
+      "type": "number",
+      "id": "points_per_reward",
+      "label": "Points per reward",
+      "default": 1000
+    },
+    {
+      "type": "text",
+      "id": "reward_value",
+      "label": "Reward value",
+      "default": "€10"
+    },
+    {
+      "type": "text",
+      "id": "reward_code",
+      "label": "Reward discount code",
+      "info": "Optional; shown as a copy button when the member has enough points."
+    },
+    {
+      "type": "header",
+      "content": "How it works"
+    },
+    {
+      "type": "text",
+      "id": "step1",
+      "label": "Step 1",
+      "default": "Shop"
+    },
+    {
+      "type": "text",
+      "id": "step1_text",
+      "label": "Step 1 line",
+      "default": "1 point for every €1"
+    },
+    {
+      "type": "text",
+      "id": "step2",
+      "label": "Step 2",
+      "default": "Collect"
+    },
+    {
+      "type": "text",
+      "id": "step2_text",
+      "label": "Step 2 line",
+      "default": "1,000 points"
+    },
+    {
+      "type": "text",
+      "id": "step3",
+      "label": "Step 3",
+      "default": "Save"
+    },
+    {
+      "type": "text",
+      "id": "step3_text",
+      "label": "Step 3 line",
+      "default": "€10 off your order"
+    },
+    {
+      "type": "text",
+      "id": "offers_heading",
+      "label": "Offers heading",
+      "default": "Your offers"
+    },
+    {
+      "type": "text",
+      "id": "perks_heading",
+      "label": "Perks heading",
+      "default": "Always included"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    { "type": "custom_liquid", "name": "t:sections.custom_liquid.name", "settings": [ { "type": "liquid", "id": "custom_liquid", "label": "t:sections.custom_liquid.settings.custom_liquid.label" } ] },
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Small line",
+          "default": "Members only"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "10% off this week"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Line",
+          "default": "Ends Sunday"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "Discount code",
+          "default": "CLUB10"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Shop link (when there is no code)"
+        }
+      ]
+    },
+    {
+      "type": "perk",
+      "name": "Perk",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "return",
+          "options": [
+            {
+              "value": "return",
+              "label": "Returns"
+            },
+            {
+              "value": "clock",
+              "label": "Early access"
+            },
+            {
+              "value": "gift",
+              "label": "Birthday"
+            },
+            {
+              "value": "tag",
+              "label": "Offers"
+            },
+            {
+              "value": "truck",
+              "label": "Delivery"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free returns"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Line",
+          "default": "Within 30 days"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Sheet text",
+          "default": "<p>Open your account, choose the order and request a return. Once we approve it, you get a free label by email.</p>"
+        },
+        {
+          "type": "text",
+          "id": "countdown",
+          "label": "Countdown to (YYYY-MM-DDTHH:MM, optional)"
+        },
+        {
+          "type": "text",
+          "id": "button",
+          "label": "Sheet button",
+          "default": "Start a return"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Sheet button link (defaults to the account)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Club page",
+      "category": "Pages"
+    }
+  ]
+}
+{% endschema %}
